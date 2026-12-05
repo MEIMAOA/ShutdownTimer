@@ -25,6 +25,15 @@ namespace ShutdownTimer.Services
     public static class FolderGuardUpdateService
     {
         private const string ApiUrl = "https://api.github.com/repos/MEIMAO-A/FolderGuard/releases/latest";
+
+        /// <summary>国内 GitHub 加速镜像（下载优先走镜像，失败回退直连）。</summary>
+        private static readonly string[] Mirrors =
+        {
+            "https://ghfast.top",
+            "https://ghproxy.net",
+            "https://gh-proxy.com"
+        };
+
         private static readonly HttpClient Http = CreateHttpClient();
 
         private static HttpClient CreateHttpClient()
@@ -37,9 +46,31 @@ namespace ShutdownTimer.Services
 
         public static async Task<FolderGuardRelease?> GetLatestAsync(CancellationToken ct = default)
         {
+            foreach (string api in BuildApiCandidates())
+            {
+                try
+                {
+                    using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                    timeout.CancelAfter(TimeSpan.FromSeconds(12));
+                    using HttpResponseMessage resp = await Http.GetAsync(api, timeout.Token);
+                    if (!resp.IsSuccessStatusCode) continue;
+
+                    string json = await resp.Content.ReadAsStringAsync(timeout.Token);
+                    FolderGuardRelease? release = ParseRelease(json);
+                    if (release is not null) return release;
+                }
+                catch
+                {
+                    // 尝试下一个源。
+                }
+            }
+            return null;
+        }
+
+        private static FolderGuardRelease? ParseRelease(string json)
+        {
             try
             {
-                string json = await Http.GetStringAsync(ApiUrl, ct);
                 ReleaseDto? dto = JsonSerializer.Deserialize<ReleaseDto>(
                     json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
                 if (dto is null || string.IsNullOrWhiteSpace(dto.TagName)) return null;
@@ -61,6 +92,23 @@ namespace ShutdownTimer.Services
             {
                 return null;
             }
+        }
+
+        private static string[] BuildApiCandidates()
+        {
+            string proxied = "https://api.allorigins.win/raw?url=" + Uri.EscapeDataString(ApiUrl);
+            return new[] { ApiUrl, proxied };
+        }
+
+        private static string[] BuildDownloadCandidates(string githubUrl)
+        {
+            var list = new string[Mirrors.Length + 1];
+            for (int i = 0; i < Mirrors.Length; i++)
+            {
+                list[i] = Mirrors[i].TrimEnd('/') + "/" + githubUrl;
+            }
+            list[list.Length - 1] = githubUrl;
+            return list;
         }
 
         public static string? GetInstalledVersion()
@@ -100,23 +148,56 @@ namespace ShutdownTimer.Services
             Directory.CreateDirectory(targetDir);
 
             string zipPath = Path.Combine(targetDir, "FolderGuard-win-x64.zip");
-            using (HttpResponseMessage resp = await Http.GetAsync(
-                       release.ZipUrl, HttpCompletionOption.ResponseHeadersRead, ct))
-            {
-                resp.EnsureSuccessStatusCode();
-                long total = resp.Content.Headers.ContentLength ?? -1;
-                await using Stream src = await resp.Content.ReadAsStreamAsync(ct);
-                await using FileStream fs = File.Create(zipPath);
+            bool downloaded = false;
+            Exception? lastError = null;
 
-                byte[] buffer = new byte[81920];
-                long read = 0;
-                int n;
-                while ((n = await src.ReadAsync(buffer, ct)) > 0)
+            foreach (string url in BuildDownloadCandidates(release.ZipUrl))
+            {
+                try
                 {
-                    await fs.WriteAsync(buffer.AsMemory(0, n), ct);
-                    read += n;
-                    if (total > 0) progress?.Report((double)read / total);
+                    if (File.Exists(zipPath)) File.Delete(zipPath);
+
+                    using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                    timeout.CancelAfter(TimeSpan.FromMinutes(10));
+                    using HttpResponseMessage resp = await Http.GetAsync(
+                        url, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+                    resp.EnsureSuccessStatusCode();
+
+                    long total = resp.Content.Headers.ContentLength ?? -1;
+                    await using Stream src = await resp.Content.ReadAsStreamAsync(timeout.Token);
+                    await using FileStream fs = File.Create(zipPath);
+
+                    byte[] buffer = new byte[81920];
+                    long read = 0;
+                    int n;
+                    while ((n = await src.ReadAsync(buffer, timeout.Token)) > 0)
+                    {
+                        await fs.WriteAsync(buffer.AsMemory(0, n), timeout.Token);
+                        read += n;
+                        if (total > 0) progress?.Report((double)read / total);
+                    }
+
+                    if (new FileInfo(zipPath).Length > 1024 * 1024)
+                    {
+                        downloaded = true;
+                        break;
+                    }
                 }
+                catch (OperationCanceledException)
+                {
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    lastError = ex;
+                    progress?.Report(0);
+                    try { if (File.Exists(zipPath)) File.Delete(zipPath); } catch { }
+                }
+            }
+
+            if (!downloaded)
+            {
+                throw lastError ?? new InvalidOperationException("所有下载源均不可用");
             }
 
             ZipFile.ExtractToDirectory(zipPath, targetDir, overwriteFiles: true);
