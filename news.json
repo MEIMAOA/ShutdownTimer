@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04T03:52:20Z",
+  "updated_at": "2026-12-05T11:29:15Z",
   "repos": [
     {
       "full_name": "MEIMAOA/ShutdownTimer-Edu",
@@ -11,10 +11,10 @@
       "html_url": "https://github.com/MEIMAOA/ShutdownTimer-Edu",
       "owner_avatar_url": "https://avatars.githubusercontent.com/u/260392218?v=4",
       "updated_at": "2026-11-20T13:08:29Z",
-      "latest_release_tag": "v1.0.0.5-Edu",
-      "latest_release_name": "v1.0.0.5-Edu",
-      "release_notes": "<!-- SHA256: 0c2d8aef7f254e62510ce10bf16850b33f8e35d3b9fe33e8d6ea4d482f2bd67a -->\n\n- 修复后台承载窗口（静默/守护模式）可能显示为黑色空窗口的问题：强制隐藏，并在被意外激活时立即再次隐藏，避免出现标题为「ShutdownTimer Background」的黑窗口\n- 静默模式/守护模式行为不变（后台计时、软件管控、Alt+L 退出、守护自动拉起均保留）",
-      "released_at": "2026-11-22T04:55:35Z"
+      "latest_release_tag": "v1.2.2.0-Edu",
+      "latest_release_name": "ShutdownTimer-Edu v1.2.2.0",
+      "release_notes": "## ShutdownTimer-Edu v1.2.2.0\n\n### 改进\n- ShutdownTimer 内下载/更新 FolderGuard 时优先使用国内 GitHub 加速镜像，失败自动回退 GitHub 直连。",
+      "released_at": "2026-12-05T10:28:03Z"
     },
     {
       "full_name": "MEIMAOA/ShutdownTimer",
@@ -26,10 +26,10 @@
       "html_url": "https://github.com/MEIMAOA/ShutdownTimer",
       "owner_avatar_url": "https://avatars.githubusercontent.com/u/260392218?v=4",
       "updated_at": "2026-11-19T11:28:47Z",
-      "latest_release_tag": "v2.0.0.18",
-      "latest_release_name": "v2.0.0.18",
-      "release_notes": "<!-- SHA256: 88ecbbcc09cf6a5798a77526de0858085236bd07aefaa5a46084bef99d17e92a -->\n\n- 修复后台承载窗口（静默/守护模式）可能显示为黑色空窗口的问题：强制隐藏，并在被意外激活时立即再次隐藏，避免出现标题为「ShutdownTimer Background」的黑窗口\n- 静默模式/守护模式行为不变（后台计时、软件管控、Alt+L 退出均保留）",
-      "released_at": "2026-11-22T04:50:26Z"
+      "latest_release_tag": "v2.2.2.0",
+      "latest_release_name": "ShutdownTimer v2.2.2.0",
+      "release_notes": "## ShutdownTimer v2.2.2.0\n\n### 改进\n- ShutdownTimer 内下载/更新 FolderGuard 时优先使用国内 GitHub 加速镜像，失败自动回退 GitHub 直连。\n- 更新检查支持国内 API 代理回退，提升国内网络可用性。",
+      "released_at": "2026-12-05T10:07:25Z"
     },
     {
       "full_name": "MEIMAOA/SysKit",
@@ -56,10 +56,10 @@
       "html_url": "https://github.com/MEIMAOA/SnakeLauncher",
       "owner_avatar_url": "https://avatars.githubusercontent.com/u/260392218?v=4",
       "updated_at": "2026-11-14T08:51:21Z",
-      "latest_release_tag": "v6.0.1.0",
-      "latest_release_name": "SnakeLauncherWPF 6.0.1.0",
-      "release_notes": "# v6.0.1.0\n\n## 新增 / 改进\n- **自动检测游戏更新**：启动后自动比对已安装版本与 GitHub Releases 最新版本；发现新版后首页按钮变为「更新游戏」，副标题显示 `v旧版本 → v新版本`，点击安装该版本（包含预发布版本）。\n- **三条杠游戏菜单**：开始按钮右侧菜单改为游戏操作项：\n  - 游戏设置（查看版本/路径/类型）\n  - 添加桌面快捷方式\n  - 游戏完整性检查（SHA256 + 防作弊哈希校验）\n  - 清理下载缓存\n- **移除下载界面**：左侧导航精简为「启动 / 数据 / 设置 / 关于」，下载/更新统一由首页按钮完成。\n- **强制启动器更新**：启动后自动检查，发现新版本后直接下载并启动 Updater，不再提供「稍后 / 跳过此版本 / 自动检查」选项。\n\n## Updater UI\n- 更大的 560×380 玻璃卡片、品牌图标；\n- 8px 圆角进度条、更清晰的百分比与状态文字；\n- 失败状态提示与可重试/关闭按钮；\n- 支持拖动无边框窗口。\n\n## 版本\n- 启动器与 Updater 版本号均更新为 **6.0.1.0**。\n\n## 下载（三架构）\n- SnakeLauncherWPF_6.0.1.0-Windows64.zip（Windows x64）\n- SnakeLauncherWPF_6.0.1.0-Windows32.zip（Windows x86）\n- SnakeLauncherWPF_6.0.1.0-WindowsARM64.zip（Windows on ARM）\n\n以上均为框架依赖发布，解压后运行 SnakeLauncherWPF.exe，需要安装 .NET 10 Desktop Runtime。",
-      "released_at": "2026-10-24T11:43:59Z"
+      "latest_release_tag": "v7.0.0.0",
+      "latest_release_name": "SnakeLauncher 7.0.0.0",
+      "release_notes": "## 贪吃蛇启动器 7.0.0.0（Qt Quick Edition）\n\n### 更新内容\n- **应用内更新（国内镜像）**：所有 GitHub 请求优先走国内加速镜像（gh-proxy.com），失败自动回退直连；更新检查、更新包下载、发行版列表均已接入，单次尝试 6 秒超时快速回退\n- **数据界面改为模态弹窗**：880×540（略大于设置弹窗），右上角关闭按钮不再被遮挡，内容可滚动\n- **公告栏**：半透明玻璃效果；左侧图片显示用户当前设置的背景图片，若为视频背景则直接播放该视频；未设置时使用内置自制图\n- **默认背景自制**：移除版权素材，改为程序化自制的三帧背景（青绿/琥珀/蓝紫）+ 自制公告缩略图\n- **窗口布局**：左侧栏与媒体主体拆分为两个独立圆角面板，二者共用一整块底层磨砂玻璃背景（图片/视频实时取样模糊）\n- **鹰角式细节**：弹窗打开时背景磨砂虚化；窗口圆角修复（无方角暗块）；顶部渐变裁入圆角\n- **稳定性**：单实例防多开（提示后激活已有窗口）；关闭窗口最小化到托盘（托盘右键 打开/退出）；文件/目录选择使用 Windows 原生对话框\n- **数据安全**：配置、统计数据、发行版缓存均加密存储（SLC1 格式）\n- 版本号 7.0.0.0\n\n### 发布包\n| 平台 | 文件 | 说明 |\n| --- | --- | --- |\n| Windows x64 | SnakeLauncher_7.0.0.0-Windows64.zip | 功能完整（含 OpenSSL，支持镜像/自动更新） |\n| Windows x86 | SnakeLauncher_7.0.0.0-Windows86.zip | 可运行；GitHub 联网功能需 32 位 OpenSSL 1.1（本包未含） |\n\n解压后运行 SnakeLauncherQT.exe，自动更新程序位于 Updater/；双击即用，无需安装。",
+      "released_at": "2026-12-05T02:53:27Z"
     },
     {
       "full_name": "MEIMAOA/SnakeGame",
