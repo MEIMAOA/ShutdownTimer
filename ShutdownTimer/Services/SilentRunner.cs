@@ -25,11 +25,11 @@ namespace ShutdownTimer.Services
 
             StartScheduleTimer(_holderWindow.DispatcherQueue);
 
-            // 教育分支版：启动软件拦截
+            // 教育分支版/定制版：启动软件拦截
             try { SoftwareBlocker.Start(); } catch { }
 
-            // 教育分支版：全局 Alt+L 退出（静默模式也要可用）
-            if (BuildInfo.IsEducation)
+            // 教育分支版/定制版：全局 Alt+L 退出（静默模式也要可用）
+            if (BuildInfo.HasEduFeatures)
             {
                 try
                 {

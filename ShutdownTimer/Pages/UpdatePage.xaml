@@ -48,12 +48,13 @@
             </Border>
 
             <!-- 更新渠道 -->
-            <TextBlock Text="更新渠道"
+            <TextBlock x:Name="ChannelTitleText"
+                       Text="更新渠道"
                        Style="{ThemeResource BodyStrongTextBlockStyle}"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                        Margin="0,12,0,4"/>
 
-            <Border Style="{StaticResource SettingsCardBorderStyle}">
+            <Border x:Name="ChannelCard" Style="{StaticResource SettingsCardBorderStyle}">
                 <StackPanel Spacing="8">
                     <TextBlock Text="选择从哪个渠道接收更新"
                                Style="{ThemeResource CaptionTextBlockStyle}"
@@ -65,6 +66,10 @@
                                  Checked="Channel_Changed"/>
                     <RadioButton x:Name="EducationChannelRadio"
                                  Content="教育分支版（含软件管控功能）"
+                                 GroupName="UpdateChannel"
+                                 Checked="Channel_Changed"/>
+                    <RadioButton x:Name="CustomChannelRadio"
+                                 Content="定制版（需激活密钥）"
                                  GroupName="UpdateChannel"
                                  Checked="Channel_Changed"/>
                 </StackPanel>

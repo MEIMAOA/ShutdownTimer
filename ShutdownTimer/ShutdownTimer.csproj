@@ -34,15 +34,22 @@
 		<SelfContained>true</SelfContained>
 		<AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
 
-		<Version>2.0.0.18</Version>
+		<Version>2.0.0.19</Version>
 
 		<!-- 教育分支版开关（构建时传 -p:EducationBuild=true） -->
 		<EducationBuild Condition="'$(EducationBuild)' == ''">false</EducationBuild>
+		<!-- 定制版开关（构建时传 -p:CustomBuild=true） -->
+		<CustomBuild Condition="'$(CustomBuild)' == ''">false</CustomBuild>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(EducationBuild)' == 'true'">
 		<DefineConstants>$(DefineConstants);EDUCATION</DefineConstants>
-		<Version>1.0.0.5</Version>
+		<Version>1.0.0.6</Version>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(CustomBuild)' == 'true'">
+		<DefineConstants>$(DefineConstants);CUSTOM</DefineConstants>
+		<Version>1.0.0.2</Version>
 	</PropertyGroup>
 
 	<!-- ============================================================

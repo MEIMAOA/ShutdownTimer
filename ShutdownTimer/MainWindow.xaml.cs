@@ -75,19 +75,19 @@ namespace ShutdownTimer
             NavView.PaneOpened += (s, ev) => LocalizePaneToggle();
             NavView.PaneClosed += (s, ev) => LocalizePaneToggle();
 
-            // 教育分支版才显示"软件管控"入口
-            EducationNavItem.Visibility = BuildInfo.IsEducation
+            // 教育分支版/定制版显示"软件管控"入口
+            EducationNavItem.Visibility = BuildInfo.HasEduFeatures
                 ? Visibility.Visible
                 : Visibility.Collapsed;
 
             // 自定时：程序自己计时，到点执行关机/重启/休眠
             SetupScheduleTimer();
 
-            // 教育分支版：启动软件拦截
+            // 教育分支版/定制版：启动软件拦截
             try { SoftwareBlocker.Start(); } catch { }
 
-            // 教育分支版：全局 Alt+L 退出
-            if (BuildInfo.IsEducation)
+            // 教育分支版/定制版：全局 Alt+L 退出
+            if (BuildInfo.HasEduFeatures)
             {
                 try
                 {
@@ -122,6 +122,22 @@ namespace ShutdownTimer
 
             // 更新完成后弹出本次更新内容
             DispatcherQueue.TryEnqueue(ShowPostUpdateNotesIfAny);
+
+            // 定制版：首次启动设置密码
+            if (BuildInfo.IsCustom)
+                DispatcherQueue.TryEnqueue(EnsurePasswordSetAsync);
+        }
+
+        /// <summary>定制版：首次启动时引导设置密码。</summary>
+        private async void EnsurePasswordSetAsync()
+        {
+            try
+            {
+                if (PasswordService.IsSet) return;
+                await Task.Delay(600);
+                await PasswordService.PromptToSetAsync((Content as FrameworkElement)?.XamlRoot);
+            }
+            catch { }
         }
 
         // ==================== SystemBackdrop ====================
@@ -651,18 +667,42 @@ namespace ShutdownTimer
             _trayIcon = new TrayIcon(BuildInfo.AppName);
             _trayIcon.LeftClick += () => DispatcherQueue.TryEnqueue(RestoreWindow);
             _trayIcon.ShowRequested += () => DispatcherQueue.TryEnqueue(RestoreWindow);
-            _trayIcon.ExitRequested += () => DispatcherQueue.TryEnqueue(() =>
+            _trayIcon.ExitRequested += () => DispatcherQueue.TryEnqueue(async () =>
             {
+                // 定制版：退出需要密码
+                if (BuildInfo.IsCustom)
+                {
+                    bool ok = await PasswordService.PromptAndVerifyAsync((Content as FrameworkElement)?.XamlRoot);
+                    if (!ok) return;
+                }
                 _trayIcon?.Dispose();
                 ProcessGuard.ExitGracefully();
             });
         }
 
-        private void AppWindow_Closing(Microsoft.UI.Windowing.AppWindow sender,
+        private async void AppWindow_Closing(Microsoft.UI.Windowing.AppWindow sender,
             Microsoft.UI.Windowing.AppWindowClosingEventArgs args)
         {
             SaveWindowBounds();
             var cfg = AppConfig.Load();
+
+            // 定制版：关闭主界面需要密码（验证通过才继续）
+            if (BuildInfo.IsCustom)
+            {
+                args.Cancel = true;
+                bool ok = await PasswordService.PromptAndVerifyAsync((Content as FrameworkElement)?.XamlRoot);
+                if (!ok) return;
+
+                if (cfg.ShowInTray)
+                    this.AppWindow.Hide();
+                else
+                {
+                    _trayIcon?.Dispose();
+                    ProcessGuard.ExitGracefully();
+                }
+                return;
+            }
+
             if (cfg.ShowInTray)
             {
                 args.Cancel = true;

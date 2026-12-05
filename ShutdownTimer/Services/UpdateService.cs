@@ -71,8 +71,12 @@ namespace ShutdownTimer.Services
         /// <summary>教育分支版仓库</summary>
         private const string RepoEducation = "ShutdownTimer-Edu";
 
+        /// <summary>定制版仓库（闭源/私有）</summary>
+        private const string RepoCustom = "ShutdownTimer-Custom";
+
         public const string ChannelOfficial = "Official";
         public const string ChannelEducation = "Education";
+        public const string ChannelCustom = "Custom";
 
         private const string AssetNameKeyword = "ShutdownTimer";
         private const string MainExeName = "ShutdownTimer.exe";
@@ -99,16 +103,28 @@ namespace ShutdownTimer.Services
         public static string GetCurrentRepo()
         {
             string channel = AppConfig.Load().UpdateChannel ?? BuildInfo.DefaultChannel;
-            return string.Equals(channel, ChannelEducation, StringComparison.OrdinalIgnoreCase)
-                ? RepoEducation
-                : RepoOfficial;
+            return GetRepoForChannel(channel);
+        }
+
+        private static string GetRepoForChannel(string channel)
+        {
+            if (string.Equals(channel, ChannelEducation, StringComparison.OrdinalIgnoreCase))
+                return RepoEducation;
+            if (string.Equals(channel, ChannelCustom, StringComparison.OrdinalIgnoreCase))
+                return RepoCustom;
+            return RepoOfficial;
         }
 
         /// <summary>当前渠道的显示名。</summary>
         public static string GetChannelDisplayName()
-            => string.Equals(AppConfig.Load().UpdateChannel, ChannelEducation, StringComparison.OrdinalIgnoreCase)
-                ? "教育分支版"
-                : "正式版";
+        {
+            string channel = AppConfig.Load().UpdateChannel ?? BuildInfo.DefaultChannel;
+            if (string.Equals(channel, ChannelEducation, StringComparison.OrdinalIgnoreCase))
+                return "教育分支版";
+            if (string.Equals(channel, ChannelCustom, StringComparison.OrdinalIgnoreCase))
+                return "定制版";
+            return "正式版";
+        }
 
         public static string GetReleasePageUrl()
             => $"https://github.com/{GitHubOwner}/{GetCurrentRepo()}/releases";
@@ -199,7 +215,7 @@ namespace ShutdownTimer.Services
                 result.ReleaseNotes = release.body ?? "";
 
                 // 渠道切换：当前构建所属渠道 ≠ 用户选择的渠道 → 允许双向切换（含降级）
-                string currentBuildChannel = BuildInfo.IsEducation ? ChannelEducation : ChannelOfficial;
+                string currentBuildChannel = BuildInfo.DefaultChannel;
                 string selectedChannel = AppConfig.Load().UpdateChannel ?? BuildInfo.DefaultChannel;
                 bool isChannelSwitch = !string.Equals(
                     currentBuildChannel, selectedChannel, StringComparison.OrdinalIgnoreCase);

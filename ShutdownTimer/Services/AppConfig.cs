@@ -29,6 +29,9 @@ namespace ShutdownTimer.Services
         /// <summary>界面语言（zh-CN / zh-TW / en / ja / ko）。</summary>
         public string Language { get; set; } = "zh-CN";
 
+        /// <summary>定制版密码的 SHA256 哈希（空 = 尚未设置密码）。</summary>
+        public string PasswordHash { get; set; } = "";
+
         // 定时关机
         public bool Enabled { get; set; } = false;
         public int ShutdownHour { get; set; } = 23;

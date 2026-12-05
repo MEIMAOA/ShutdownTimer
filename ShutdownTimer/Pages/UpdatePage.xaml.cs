@@ -24,31 +24,110 @@ namespace ShutdownTimer.Pages
 
             _loading = true;
             var cfg = AppConfig.Load();
-            bool edu = string.Equals(cfg.UpdateChannel, UpdateService.ChannelEducation, StringComparison.OrdinalIgnoreCase);
-            OfficialChannelRadio.IsChecked = !edu;
-            EducationChannelRadio.IsChecked = edu;
+            string channel = cfg.UpdateChannel ?? BuildInfo.DefaultChannel;
+            OfficialChannelRadio.IsChecked = string.Equals(channel, UpdateService.ChannelOfficial, StringComparison.OrdinalIgnoreCase);
+            EducationChannelRadio.IsChecked = string.Equals(channel, UpdateService.ChannelEducation, StringComparison.OrdinalIgnoreCase);
+            CustomChannelRadio.IsChecked = string.Equals(channel, UpdateService.ChannelCustom, StringComparison.OrdinalIgnoreCase);
             _loading = false;
         }
 
-        private void Channel_Changed(object sender, RoutedEventArgs e)
+        private async void Channel_Changed(object sender, RoutedEventArgs e)
         {
             if (_loading) return;
 
             try
             {
-                string channel = EducationChannelRadio.IsChecked == true
-                    ? UpdateService.ChannelEducation
-                    : UpdateService.ChannelOfficial;
+                string newChannel = GetSelectedChannel();
+                var cfg = AppConfig.Load();
+                string oldChannel = cfg.UpdateChannel ?? BuildInfo.DefaultChannel;
 
-                var c = AppConfig.Load();
-                c.UpdateChannel = channel;
-                c.Save();
+                if (string.Equals(newChannel, oldChannel, StringComparison.OrdinalIgnoreCase)) return;
 
-                StatusText.Text = $"已切换到「{UpdateService.GetChannelDisplayName()}」渠道，点击上方「检查更新」即可检测。";
+                // 其他版本 → 定制版：需要激活密钥
+                if (IsCustomChannel(newChannel) && !IsCustomChannel(oldChannel))
+                {
+                    bool ok = await ActivationKeyService.PromptKeyAsync(this.XamlRoot);
+                    if (!ok) { RevertChannelUI(oldChannel); return; }
+                }
+
+                // 定制版 → 其他版本：需要输入本地化的「确认切换」
+                if (IsCustomChannel(oldChannel) && !IsCustomChannel(newChannel))
+                {
+                    bool ok = await PromptConfirmSwitchAsync();
+                    if (!ok) { RevertChannelUI(oldChannel); return; }
+                }
+
+                cfg.UpdateChannel = newChannel;
+                cfg.Save();
+
+                StatusText.Text = "已切换到「" + UpdateService.GetChannelDisplayName()
+                    + "」渠道，点击上方「检查更新」即可检测。";
                 InstallButton.Visibility = Visibility.Collapsed;
                 DownloadProgress.Visibility = Visibility.Collapsed;
             }
             catch { }
+        }
+
+        private static bool IsCustomChannel(string channel)
+            => string.Equals(channel, UpdateService.ChannelCustom, StringComparison.OrdinalIgnoreCase);
+
+        private string GetSelectedChannel()
+        {
+            if (CustomChannelRadio.IsChecked == true) return UpdateService.ChannelCustom;
+            if (EducationChannelRadio.IsChecked == true) return UpdateService.ChannelEducation;
+            return UpdateService.ChannelOfficial;
+        }
+
+        private void RevertChannelUI(string oldChannel)
+        {
+            _loading = true;
+            try
+            {
+                OfficialChannelRadio.IsChecked = string.Equals(oldChannel, UpdateService.ChannelOfficial, StringComparison.OrdinalIgnoreCase);
+                EducationChannelRadio.IsChecked = string.Equals(oldChannel, UpdateService.ChannelEducation, StringComparison.OrdinalIgnoreCase);
+                CustomChannelRadio.IsChecked = string.Equals(oldChannel, UpdateService.ChannelCustom, StringComparison.OrdinalIgnoreCase);
+            }
+            finally { _loading = false; }
+        }
+
+        /// <summary>从定制版切换到其他版本前，需输入本地化的「确认切换」。</summary>
+        private async Task<bool> PromptConfirmSwitchAsync()
+        {
+            string phrase = Loc.T("确认切换");
+
+            var box = new TextBox { PlaceholderText = Loc.T("请输入确认文字以继续") };
+            var content = new StackPanel { Spacing = 10 };
+            content.Children.Add(new TextBlock
+            {
+                Text = Loc.T("切换前需要确认，请输入：") + phrase,
+                TextWrapping = TextWrapping.Wrap
+            });
+            content.Children.Add(box);
+
+            var dialog = new ContentDialog
+            {
+                Title = Loc.T("切换到其他版本"),
+                Content = content,
+                PrimaryButtonText = Loc.T("确定"),
+                CloseButtonText = Loc.T("取消"),
+                DefaultButton = ContentDialogButton.Primary,
+                XamlRoot = this.XamlRoot
+            };
+
+            var result = await dialog.ShowAsync();
+            if (result != ContentDialogResult.Primary) return false;
+
+            if (string.Equals(box.Text.Trim(), phrase, StringComparison.OrdinalIgnoreCase)) return true;
+
+            var err = new ContentDialog
+            {
+                Title = Loc.T("提示"),
+                Content = Loc.T("输入的确认文字不正确"),
+                CloseButtonText = Loc.T("确定"),
+                XamlRoot = this.XamlRoot
+            };
+            await err.ShowAsync();
+            return false;
         }
 
         private async void CheckUpdate_Click(object sender, RoutedEventArgs e)
@@ -107,6 +186,13 @@ namespace ShutdownTimer.Pages
         private async void InstallUpdate_Click(object sender, RoutedEventArgs e)
         {
             if (_update == null || string.IsNullOrEmpty(_update.DownloadUrl)) return;
+
+            // 定制版：更新需要密码
+            if (BuildInfo.IsCustom)
+            {
+                bool ok = await PasswordService.PromptAndVerifyAsync(this.XamlRoot);
+                if (!ok) return;
+            }
 
             InstallButton.IsEnabled = false;
             DownloadProgress.Visibility = Visibility.Visible;

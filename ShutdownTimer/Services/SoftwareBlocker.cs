@@ -22,7 +22,7 @@ namespace ShutdownTimer.Services
         /// <summary>启动拦截（应用启动时调用一次）。</summary>
         public static void Start()
         {
-            if (!BuildInfo.IsEducation) return;
+            if (!BuildInfo.HasEduFeatures) return;
 
             StartWatcher();
         }
@@ -30,7 +30,7 @@ namespace ShutdownTimer.Services
         /// <summary>周期调用（兜底扫描 + 限时/时间段 + 使用时长累加）。</summary>
         public static void Tick()
         {
-            if (!BuildInfo.IsEducation) return;
+            if (!BuildInfo.HasEduFeatures) return;
 
             try
             {

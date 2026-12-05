@@ -493,6 +493,29 @@ namespace ShutdownTimer.Services
             Add("当前用户", "目前使用者", "Current user", "現在のユーザー", "현재 사용자");
             Add("所有用户", "所有使用者", "All users", "すべてのユーザー", "모든 사용자");
             Add("启动文件夹", "啟動資料夾", "Startup folder", "スタートアップフォルダー", "시작 폴더");
+
+            // ===== 定制版密码 =====
+            Add("设置密码", "設定密碼", "Set Password", "パスワードを設定", "비밀번호 설정");
+            Add("设置密码（至少 4 位）", "設定密碼（至少 4 位）", "Set password (min 4 chars)", "パスワードを設定（4文字以上）", "비밀번호 설정(4자 이상)");
+            Add("再次输入密码", "再次輸入密碼", "Confirm password", "パスワードを再入力", "비밀번호 다시 입력");
+            Add("请输入密码", "請輸入密碼", "Enter password", "パスワードを入力", "비밀번호 입력");
+            Add("密码错误", "密碼錯誤", "Wrong password", "パスワードが違います", "비밀번호가 틀렸습니다");
+            Add("密码至少 4 位", "密碼至少 4 位", "Password must be at least 4 chars", "パスワードは4文字以上", "비밀번호는 4자 이상");
+            Add("两次输入的密码不一致", "兩次輸入的密碼不一致", "Passwords do not match", "パスワードが一致しません", "비밀번호가 일치하지 않습니다");
+            Add("提示", "提示", "Notice", "お知らせ", "안내");
+
+            // ===== 定制版渠道 / 激活密钥 =====
+            Add("定制版", "定製版", "Custom", "カスタム版", "커스텀 버전");
+            Add("定制版（需激活密钥）", "定製版（需啟用金鑰）", "Custom (requires activation key)", "カスタム版（アクティベーションキーが必要）", "커스텀 버전(활성화 키 필요)");
+            Add("请输入激活密钥", "請輸入啟用金鑰", "Enter activation key", "アクティベーションキーを入力", "활성화 키 입력");
+            Add("切换到定制版", "切換到定製版", "Switch to Custom", "カスタム版へ切り替え", "커스텀 버전으로 전환");
+            Add("切换为定制版需要激活密钥：", "切換為定製版需要啟用金鑰：", "Switching to Custom requires an activation key:", "カスタム版への切り替えにはアクティベーションキーが必要です：", "커스텀 버전으로 전환하려면 활성화 키가 필요합니다:");
+            Add("激活密钥错误", "啟用金鑰錯誤", "Wrong activation key", "アクティベーションキーが違います", "활성화 키가 틀렸습니다");
+            Add("确认切换", "確認切換", "Confirm switch", "切り替えを確認", "전환 확인");
+            Add("请输入确认文字以继续", "請輸入確認文字以繼續", "Type the confirmation text to continue", "確認テキストを入力して続行", "확인 텍스트를 입력하여 계속");
+            Add("切换前需要确认，请输入：", "切換前需要確認，請輸入：", "Type the following to confirm: ", "確認のため次を入力してください：", "확인을 위해 다음을 입력하세요: ");
+            Add("切换到其他版本", "切換到其他版本", "Switch to another version", "別バージョンへ切り替え", "다른 버전으로 전환");
+            Add("输入的确认文字不正确", "輸入的確認文字不正確", "The confirmation text is incorrect", "確認テキストが正しくありません", "확인 텍스트가 올바르지 않습니다");
         }
 
         private static void Add(string zh, string tw, string en, string ja, string ko)

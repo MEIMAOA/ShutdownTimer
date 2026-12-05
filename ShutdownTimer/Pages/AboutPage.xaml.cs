@@ -332,8 +332,14 @@ namespace ShutdownTimer.Pages
 
         // ==================== 退出软件 ====================
 
-        private void ExitApp_Click(object sender, RoutedEventArgs e)
+        private async void ExitApp_Click(object sender, RoutedEventArgs e)
         {
+            // 定制版：退出需要密码
+            if (BuildInfo.IsCustom)
+            {
+                bool ok = await PasswordService.PromptAndVerifyAsync(this.XamlRoot);
+                if (!ok) return;
+            }
             ProcessGuard.ExitGracefully();
         }
     }
