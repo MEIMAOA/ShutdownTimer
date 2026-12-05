@@ -50,6 +50,9 @@ namespace ShutdownTimer
             // 主进程：教育分支版启动进程守护
             ProcessGuard.StartAsMain();
 
+            // 与 FolderGuard 联动：互相进程守护（三个版本共用）。
+            LinkedGuard.StartMain();
+
             if (silent)
             {
                 SilentRunner.Run();

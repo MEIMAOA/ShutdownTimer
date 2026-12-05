@@ -167,6 +167,7 @@ namespace ShutdownTimer.Services
         private static readonly string[] RepoNames =
         {
             "ShutdownTimer-Edu",
+            "ShutdownTimer-Custom",
             "ShutdownTimer",
             "SysKit",
             "SnakeLauncher",
@@ -329,18 +330,20 @@ namespace ShutdownTimer.Services
 
         private static async Task<(RepoInfo? info, HttpStatusCode status)> FetchRepoAsync(string repo)
         {
-            var (repoData, status) = await GetJsonAsync($"https://api.github.com/repos/{Owner}/{repo}");
+            // 支持 "owner/repo" 形式（例如 MEIMAO-A/FolderGuard）
+            string full = repo.Contains('/') ? repo : Owner + "/" + repo;
+            var (repoData, status) = await GetJsonAsync($"https://api.github.com/repos/{full}");
             if (repoData == null) return (null, status);
 
             var info = new RepoInfo
             {
-                FullName = GetString(repoData.Value, "full_name") ?? $"{Owner}/{repo}",
+                FullName = GetString(repoData.Value, "full_name") ?? full,
                 Name = GetString(repoData.Value, "name") ?? repo,
                 Description = GetString(repoData.Value, "description") ?? "",
                 Stars = GetInt(repoData.Value, "stargazers_count"),
                 Forks = GetInt(repoData.Value, "forks_count"),
                 Language = GetString(repoData.Value, "language") ?? "",
-                HtmlUrl = GetString(repoData.Value, "html_url") ?? $"https://github.com/{Owner}/{repo}",
+                HtmlUrl = GetString(repoData.Value, "html_url") ?? $"https://github.com/{full}",
                 OwnerAvatarUrl = GetNestedString(repoData.Value, "owner", "avatar_url") ?? ""
             };
             if (DateTime.TryParse(GetString(repoData.Value, "updated_at"), out var upd))
@@ -349,7 +352,7 @@ namespace ShutdownTimer.Services
             // 最新 Release：失败不影响仓库信息（限流时通常会失败）
             try
             {
-                var (relData, _) = await GetJsonAsync($"https://api.github.com/repos/{Owner}/{repo}/releases/latest");
+                var (relData, _) = await GetJsonAsync($"https://api.github.com/repos/{full}/releases/latest");
                 if (relData != null)
                 {
                     info.LatestReleaseTag = GetString(relData.Value, "tag_name");
@@ -362,6 +365,20 @@ namespace ShutdownTimer.Services
             catch { }
 
             return (info, status);
+        }
+
+        /// <summary>按 "owner/repo" 拉取单个仓库资讯（供主页补充 FolderGuard 等跨组织项目）。</summary>
+        public static async Task<RepoInfo?> FetchRepoByFullNameAsync(string fullName)
+        {
+            try
+            {
+                var (info, _) = await FetchRepoAsync(fullName);
+                return info;
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         /// <summary>国内 GitHub API 代理前缀（allorigins 可转发 api.github.com）。</summary>

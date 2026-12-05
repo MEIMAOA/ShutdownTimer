@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -39,6 +40,9 @@ namespace ShutdownTimer.Pages
                     return;
                 }
 
+                // 主页额外展示 FolderGuard 与 ShutdownTimer-Custom 的资讯。
+                await EnsureRelatedReposAsync(result);
+
                 int totalStars = 0;
                 foreach (var r in result.Repos) totalStars += r.Stars;
 
@@ -62,6 +66,30 @@ namespace ShutdownTimer.Pages
             {
                 SummaryText.Text = Loc.T("加载失败");
                 StatusText.Text = Loc.T("加载失败") + "：" + ex.Message;
+            }
+        }
+
+        private static readonly string[] RelatedRepos =
+        {
+            "MEIMAO-A/FolderGuard",
+            "MEIMAOA/ShutdownTimer-Custom"
+        };
+
+        private static async Task EnsureRelatedReposAsync(NewsResult result)
+        {
+            foreach (string fullName in RelatedRepos)
+            {
+                if (result.Repos.Any(r =>
+                        string.Equals(r.FullName, fullName, StringComparison.OrdinalIgnoreCase)))
+                {
+                    continue;
+                }
+
+                RepoInfo? info = await GitHubNewsService.FetchRepoByFullNameAsync(fullName);
+                if (info is not null)
+                {
+                    result.Repos.Insert(0, info);
+                }
             }
         }
 

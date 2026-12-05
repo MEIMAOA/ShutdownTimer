@@ -1,0 +1,189 @@
+<Page
+    x:Class="ShutdownTimer.Pages.FolderProtectionPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Background="Transparent">
+
+    <ScrollViewer Padding="32,24,32,24" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="8" MaxWidth="820" HorizontalAlignment="Left">
+
+            <TextBlock Text="文件夹保护"
+                       Style="{ThemeResource TitleTextBlockStyle}"
+                       Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+            <TextBlock Text="为重要文件夹添加密码访问保护（由 FolderGuard 提供）。"
+                       Style="{ThemeResource CaptionTextBlockStyle}"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       Margin="0,4,0,16"/>
+
+            <!-- ==================== 状态 ==================== -->
+            <TextBlock Text="FolderGuard 状态"
+                       Style="{ThemeResource BodyStrongTextBlockStyle}"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       Margin="0,0,0,4"/>
+
+            <Border Style="{StaticResource SettingsCardBorderStyle}">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+                        <TextBlock Text="文件夹访问保护"
+                                   Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                        <TextBlock x:Name="StatusText"
+                                   Text="正在检测…"
+                                   Style="{ThemeResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                        <TextBlock x:Name="PathText"
+                                   Text=""
+                                   Style="{ThemeResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   TextWrapping="Wrap"
+                                   IsTextSelectionEnabled="True"/>
+                    </StackPanel>
+
+                    <Button Grid.Column="1"
+                            Content="刷新状态"
+                            VerticalAlignment="Center"
+                            Click="Refresh_Click"/>
+                </Grid>
+            </Border>
+
+            <!-- ==================== 界面预览 ==================== -->
+            <TextBlock Text="FolderGuard 界面预览"
+                       Style="{ThemeResource BodyStrongTextBlockStyle}"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       Margin="0,12,0,4"/>
+
+            <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Disabled"
+                          HorizontalScrollMode="Enabled"
+                          VerticalScrollMode="Disabled">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <StackPanel Width="340" Spacing="6">
+                        <Border CornerRadius="8"
+                                BorderThickness="1"
+                                BorderBrush="{ThemeResource SettingsCardBorderBrush}">
+                            <Image Source="ms-appx:///Assets/FolderGuard/lock-screen.png"
+                                   Height="210"
+                                   Stretch="UniformToFill"/>
+                        </Border>
+                        <TextBlock Text="全屏密码遮罩：打开受保护文件夹时完全遮盖内容"
+                                   Style="{ThemeResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+
+                    <StackPanel Width="340" Spacing="6">
+                        <Border CornerRadius="8"
+                                BorderThickness="1"
+                                BorderBrush="{ThemeResource SettingsCardBorderBrush}">
+                            <Image Source="ms-appx:///Assets/FolderGuard/settings-acrylic.png"
+                                   Height="210"
+                                   Stretch="UniformToFill"/>
+                        </Border>
+                        <TextBlock Text="设置界面：亚克力风格，管理受保护文件夹"
+                                   Style="{ThemeResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+
+                    <StackPanel Width="340" Spacing="6">
+                        <Border CornerRadius="8"
+                                BorderThickness="1"
+                                BorderBrush="{ThemeResource SettingsCardBorderBrush}">
+                            <Image Source="ms-appx:///Assets/FolderGuard/auth-dialog.png"
+                                   Height="210"
+                                   Stretch="UniformToFill"/>
+                        </Border>
+                        <TextBlock Text="密码验证：退出/修改设置前需要验证密码"
+                                   Style="{ThemeResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ==================== 操作 ==================== -->
+            <TextBlock Text="操作"
+                       Style="{ThemeResource BodyStrongTextBlockStyle}"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       Margin="0,12,0,4"/>
+
+            <Border Style="{StaticResource SettingsCardBorderStyle}">
+                <StackPanel Spacing="16">
+
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+                            <TextBlock Text="打开 FolderGuard"
+                                       Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                            <TextBlock Text="启动已安装的 FolderGuard；若已在运行，会打开它的设置窗口。"
+                                       Style="{ThemeResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button x:Name="OpenButton"
+                                Grid.Column="1"
+                                Content="打开"
+                                MinWidth="110"
+                                VerticalAlignment="Center"
+                                Click="Open_Click"/>
+                    </Grid>
+
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+                            <TextBlock Text="下载 FolderGuard"
+                                       Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                            <TextBlock Text="尚未安装或需要更新时，前往 GitHub Release 下载最新便携包。"
+                                       Style="{ThemeResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                Content="前往下载"
+                                MinWidth="110"
+                                VerticalAlignment="Center"
+                                Click="Download_Click"/>
+                    </Grid>
+
+                </StackPanel>
+            </Border>
+
+            <!-- ==================== 说明 ==================== -->
+            <TextBlock Text="说明"
+                       Style="{ThemeResource BodyStrongTextBlockStyle}"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       Margin="0,12,0,4"/>
+
+            <Border Style="{StaticResource SettingsCardBorderStyle}">
+                <TextBlock Text="FolderGuard 会在打开受保护文件夹时显示全屏密码遮罩，密码错误或取消会自动返回上一级。下载后解压运行 FolderGuard.exe，按提示设置密码和受保护文件夹即可。"
+                           Style="{ThemeResource CaptionTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           TextWrapping="Wrap"/>
+            </Border>
+
+            <TextBlock x:Name="LinkText"
+                       Text="下载页面：https://github.com/MEIMAO-A/FolderGuard/releases/latest"
+                       Style="{ThemeResource CaptionTextBlockStyle}"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       Margin="0,8,0,24"
+                       TextWrapping="Wrap"
+                       IsTextSelectionEnabled="True"/>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

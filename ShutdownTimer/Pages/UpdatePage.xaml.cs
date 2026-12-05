@@ -249,6 +249,7 @@ namespace ShutdownTimer.Pages
                 }
 
                 await Task.Delay(600);
+                try { ShutdownTimer.Services.LinkedGuard.MarkExited(); } catch { }
                 Application.Current.Exit();
             }
             catch (Exception ex)

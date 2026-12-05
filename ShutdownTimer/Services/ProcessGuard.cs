@@ -87,6 +87,7 @@ namespace ShutdownTimer.Services
             {
                 try { SetGracefulFlag(); } catch { }
             }
+            try { LinkedGuard.MarkExited(); } catch { }
             ExitApp();
         }
 
@@ -170,6 +171,7 @@ namespace ShutdownTimer.Services
 
         private static void ExitApp()
         {
+            try { LinkedGuard.MarkExited(); } catch { }
             try { Application.Current.Exit(); } catch { }
         }
     }
