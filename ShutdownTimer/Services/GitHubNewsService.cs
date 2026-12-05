@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
@@ -187,7 +188,7 @@ namespace ShutdownTimer.Services
                 AllowAutoRedirect = true,
                 AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate
             };
-            var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(20) };
+            var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(8) };
             client.DefaultRequestHeaders.UserAgent.ParseAdd("ShutdownTimer/1.0");
             client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github.v3+json");
             return client;
@@ -328,11 +329,11 @@ namespace ShutdownTimer.Services
             catch { return null; }
         }
 
-        private static async Task<(RepoInfo? info, HttpStatusCode status)> FetchRepoAsync(string repo)
+        private static async Task<(RepoInfo? info, HttpStatusCode status)> FetchRepoAsync(string repo, bool directOnly = false)
         {
             // 支持 "owner/repo" 形式（例如 MEIMAO-A/FolderGuard）
             string full = repo.Contains('/') ? repo : Owner + "/" + repo;
-            var (repoData, status) = await GetJsonAsync($"https://api.github.com/repos/{full}");
+            var (repoData, status) = await GetJsonAsync($"https://api.github.com/repos/{full}", directOnly);
             if (repoData == null) return (null, status);
 
             var info = new RepoInfo
@@ -352,7 +353,7 @@ namespace ShutdownTimer.Services
             // 最新 Release：失败不影响仓库信息（限流时通常会失败）
             try
             {
-                var (relData, _) = await GetJsonAsync($"https://api.github.com/repos/{full}/releases/latest");
+                var (relData, _) = await GetJsonAsync($"https://api.github.com/repos/{full}/releases/latest", directOnly);
                 if (relData != null)
                 {
                     info.LatestReleaseTag = GetString(relData.Value, "tag_name");
@@ -372,7 +373,8 @@ namespace ShutdownTimer.Services
         {
             try
             {
-                var (info, _) = await FetchRepoAsync(fullName);
+                // 主页补充仓库走直连 + 短超时，避免代理镜像拖住整个主页。
+                var (info, _) = await FetchRepoAsync(fullName, directOnly: true);
                 return info;
             }
             catch
@@ -384,14 +386,16 @@ namespace ShutdownTimer.Services
         /// <summary>国内 GitHub API 代理前缀（allorigins 可转发 api.github.com）。</summary>
         private const string ApiProxyPrefix = "https://api.allorigins.win/raw?url=";
 
-        private static async Task<(JsonElement? data, HttpStatusCode status)> GetJsonAsync(string apiUrl)
+        private static async Task<(JsonElement? data, HttpStatusCode status)> GetJsonAsync(string apiUrl, bool directOnly = false)
         {
-            // 国内优先走代理镜像，失败回退直连
-            var urls = new[]
-            {
-                ApiProxyPrefix + Uri.EscapeDataString(apiUrl),
-                apiUrl
-            };
+            // 国内优先走代理镜像，失败回退直连；directOnly 用于不能等待代理的场景。
+            var urls = directOnly
+                ? new[] { apiUrl }
+                : new[]
+                {
+                    ApiProxyPrefix + Uri.EscapeDataString(apiUrl),
+                    apiUrl
+                };
 
             HttpStatusCode lastStatus = HttpStatusCode.ServiceUnavailable;
 
@@ -399,7 +403,8 @@ namespace ShutdownTimer.Services
             {
                 try
                 {
-                    using var response = await _http.GetAsync(url).ConfigureAwait(false);
+                    using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(6));
+                    using var response = await _http.GetAsync(url, cts.Token).ConfigureAwait(false);
                     lastStatus = response.StatusCode;
                     if (!response.IsSuccessStatusCode) continue;
 

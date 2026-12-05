@@ -29,7 +29,16 @@ namespace ShutdownTimer.Pages
 
             try
             {
-                NewsResult result = await GitHubNewsService.FetchAsync(forceRefresh);
+                var fetchTask = GitHubNewsService.FetchAsync(forceRefresh);
+                var completed = await Task.WhenAny(fetchTask, Task.Delay(TimeSpan.FromSeconds(12)));
+                if (completed != fetchTask)
+                {
+                    SummaryText.Text = Loc.T("加载超时");
+                    StatusText.Text = Loc.T("网络较慢或 GitHub 接口不可用，请点击「刷新」重试。");
+                    return;
+                }
+
+                NewsResult result = await fetchTask;
 
                 if (result.Failed)
                 {
@@ -39,9 +48,6 @@ namespace ShutdownTimer.Pages
                         : Loc.T("未能获取到资讯（网络不可用或请求超时）。点击「刷新」重试。");
                     return;
                 }
-
-                // 主页额外展示 FolderGuard 与 ShutdownTimer-Custom 的资讯。
-                await EnsureRelatedReposAsync(result);
 
                 int totalStars = 0;
                 foreach (var r in result.Repos) totalStars += r.Stars;
@@ -61,6 +67,9 @@ namespace ShutdownTimer.Pages
                     : "";
 
                 RepoList.ItemsSource = result.Repos;
+
+                // 额外资讯在后台补充，不阻塞主页显示。
+                _ = AppendRelatedReposAsync(result);
             }
             catch (Exception ex)
             {
@@ -75,20 +84,38 @@ namespace ShutdownTimer.Pages
             "MEIMAOA/ShutdownTimer-Custom"
         };
 
-        private static async Task EnsureRelatedReposAsync(NewsResult result)
+        private async Task AppendRelatedReposAsync(NewsResult result)
         {
             foreach (string fullName in RelatedRepos)
             {
-                if (result.Repos.Any(r =>
-                        string.Equals(r.FullName, fullName, StringComparison.OrdinalIgnoreCase)))
+                try
                 {
-                    continue;
-                }
+                    if (result.Repos.Any(r =>
+                            string.Equals(r.FullName, fullName, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        continue;
+                    }
 
-                RepoInfo? info = await GitHubNewsService.FetchRepoByFullNameAsync(fullName);
-                if (info is not null)
-                {
+                    RepoInfo? info = await GitHubNewsService.FetchRepoByFullNameAsync(fullName);
+                    if (info is null) continue;
+
                     result.Repos.Insert(0, info);
+                    DispatcherQueue.TryEnqueue(() =>
+                    {
+                        try
+                        {
+                            RepoList.ItemsSource = null;
+                            RepoList.ItemsSource = result.Repos;
+                            int stars = result.Repos.Sum(r => r.Stars);
+                            SummaryText.Text = Loc.T("共") + " " + result.Repos.Count + " " + Loc.T("个仓库")
+                                + " · " + Loc.T("总计") + " ★ " + stars;
+                        }
+                        catch { }
+                    });
+                }
+                catch
+                {
+                    // 单个补充仓库失败不影响主页。
                 }
             }
         }
