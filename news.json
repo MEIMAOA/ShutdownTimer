@@ -1,6 +1,21 @@
 {
-    "updated_at":  "2026-12-12T09:29:20Z",
+    "updated_at":  "2026-12-12T10:06:46Z",
     "repos":  [
+                  {
+                      "full_name":  "MEIMAO-A/FolderGuard",
+                      "name":  "FolderGuard",
+                      "description":  "FolderGuard ??????? (WinUI 3)",
+                      "stars":  2,
+                      "forks":  0,
+                      "language":  "C#",
+                      "html_url":  "https://github.com/MEIMAO-A/FolderGuard",
+                      "owner_avatar_url":  "https://avatars.githubusercontent.com/u/347637475?v=4",
+                      "updated_at":  "2026-12-06T06:12:38Z",
+                      "latest_release_tag":  "v2.6.0",
+                      "latest_release_name":  "MEIMAO-A FolderGuard 2.6.0",
+                      "release_notes":  "## MEIMAO-A FolderGuard 2.6.0\n\n### 界面调整\n- 新增独立「设置」页面；\n- 「访问密码」并入「设置」；\n- 「启动与运行」并入「设置」（开机自启、启动后最小化、托盘运行）；\n- 左侧导航简化为：访问保护 / 设置 / 资讯 / 关于。",
+                      "released_at":  "2026-12-12T09:11:33Z"
+                  },
                   {
                       "full_name":  "MEIMAOA/ShutdownTimer-Edu",
                       "name":  "ShutdownTimer-Edu",
@@ -11,10 +26,10 @@
                       "html_url":  "https://github.com/MEIMAOA/ShutdownTimer-Edu",
                       "owner_avatar_url":  "https://avatars.githubusercontent.com/u/260392218?v=4",
                       "updated_at":  "2026-11-20T13:08:29Z",
-                      "latest_release_tag":  "v1.2.2.0-Edu",
-                      "latest_release_name":  "ShutdownTimer-Edu v1.2.2.0",
-                      "release_notes":  "## ShutdownTimer-Edu v1.2.2.0\n\n### 改进\n- ShutdownTimer 内下载/更新 FolderGuard 时优先使用国内 GitHub 加速镜像，失败自动回退 GitHub 直连。",
-                      "released_at":  "2026-12-05T10:28:03Z"
+                      "latest_release_tag":  "v1.2.2.1-Edu",
+                      "latest_release_name":  "v1.2.2.1-Edu",
+                      "release_notes":  "\u003c!-- SHA256: 38bf67434a36ddb14ac957ba4c7a4583944a56713c371d69d52b4f84c820478a --\u003e\n\n- 统一主页仓库显示逻辑：所有仓库（含新增的 ShutdownTimer-Custom、FolderGuard）使用同一套数据获取与渲染逻辑，并按固定顺序展示\n- news.json 镜像已包含全部 7 个仓库，主页加载更快",
+                      "released_at":  "2026-12-12T09:52:33Z"
                   },
                   {
                       "full_name":  "MEIMAOA/ShutdownTimer-Custom",
@@ -26,10 +41,10 @@
                       "html_url":  "https://github.com/MEIMAOA/ShutdownTimer-Custom",
                       "owner_avatar_url":  "https://avatars.githubusercontent.com/u/260392218?v=4",
                       "updated_at":  "2026-12-05T03:29:49Z",
-                      "latest_release_tag":  "v1.2.2.0-Custom",
-                      "latest_release_name":  "ShutdownTimer-Custom v1.2.2.0",
-                      "release_notes":  "## ShutdownTimer-Custom v1.2.2.0\n\n### 改进\n- ShutdownTimer 内下载/更新 FolderGuard 时优先使用国内 GitHub 加速镜像，失败自动回退 GitHub 直连。",
-                      "released_at":  "2026-12-05T10:32:48Z"
+                      "latest_release_tag":  "v1.2.2.1-Custom",
+                      "latest_release_name":  "v1.2.2.1-Custom",
+                      "release_notes":  "\u003c!-- SHA256: 51b67fc4bae22abf797582e17d9f72c98f5962567c3808179162250d7f7c5713 --\u003e\n\n- 统一主页仓库显示逻辑：所有仓库（含新增的 ShutdownTimer-Custom、FolderGuard）使用同一套数据获取与渲染逻辑，并按固定顺序展示\n- news.json 镜像已包含全部 7 个仓库，主页加载更快",
+                      "released_at":  "2026-12-12T09:58:26Z"
                   },
                   {
                       "full_name":  "MEIMAOA/ShutdownTimer",
@@ -41,10 +56,10 @@
                       "html_url":  "https://github.com/MEIMAOA/ShutdownTimer",
                       "owner_avatar_url":  "https://avatars.githubusercontent.com/u/260392218?v=4",
                       "updated_at":  "2026-11-19T11:28:47Z",
-                      "latest_release_tag":  "v2.2.2.0",
-                      "latest_release_name":  "ShutdownTimer v2.2.2.0",
-                      "release_notes":  "## ShutdownTimer v2.2.2.0\n\n### 改进\n- ShutdownTimer 内下载/更新 FolderGuard 时优先使用国内 GitHub 加速镜像，失败自动回退 GitHub 直连。\n- 更新检查支持国内 API 代理回退，提升国内网络可用性。",
-                      "released_at":  "2026-12-05T10:07:25Z"
+                      "latest_release_tag":  "v2.2.2.1",
+                      "latest_release_name":  "v2.2.2.1",
+                      "release_notes":  "\u003c!-- SHA256: 183006ed10240b0c9a4521b43a86748a9ec498fc4348c95fc61428dd11157b0f --\u003e\n\n- 统一主页仓库显示逻辑：所有仓库（含新增的 ShutdownTimer-Custom、FolderGuard）使用同一套数据获取与渲染逻辑，并按固定顺序展示\n- news.json 镜像已包含全部 7 个仓库，主页加载更快",
+                      "released_at":  "2026-12-12T09:46:35Z"
                   },
                   {
                       "full_name":  "MEIMAOA/SysKit",
@@ -90,21 +105,6 @@
                       "latest_release_name":  "SnakeGame v9.0.0",
                       "release_notes":  "## v9.0.0 首个正式版\n\n- **贪吃蛇**：经典 / 计时赛 / 占领 4v4 / 极速 / 撤离·搜打撤\n- **塔防 3D**：明日方舟风格 —— 10 关逐一解锁、技能与技力、近战阻挡、敌人攻击干员、战前敌人动线预览、开始行动\n- **界面**：Windows 11 亚克力风格、设置页显示自定义背景、系统原生文件对话框、UTF-8 路径、自适应文字\n- 主界面标题显示 v9.0.0，调试参数已关闭\n\n### 下载\n- SnakeGame-v9.0.0-Windows64.zip（Windows 64 位）\n- SnakeGame-v9.0.0-Windows32.zip（Windows 32 位）\n\n解压后运行 SnakeGame.exe。",
                       "released_at":  "2026-10-17T15:23:17Z"
-                  },
-                  {
-                      "full_name":  "MEIMAO-A/FolderGuard",
-                      "name":  "FolderGuard",
-                      "description":  "FolderGuard ??????? (WinUI 3)",
-                      "stars":  2,
-                      "forks":  0,
-                      "language":  "C#",
-                      "html_url":  "https://github.com/MEIMAO-A/FolderGuard",
-                      "owner_avatar_url":  "https://avatars.githubusercontent.com/u/347637475?v=4",
-                      "updated_at":  "2026-12-06T06:12:38Z",
-                      "latest_release_tag":  "v2.6.0",
-                      "latest_release_name":  "MEIMAO-A FolderGuard 2.6.0",
-                      "release_notes":  "## MEIMAO-A FolderGuard 2.6.0\n\n### 界面调整\n- 新增独立「设置」页面；\n- 「访问密码」并入「设置」；\n- 「启动与运行」并入「设置」（开机自启、启动后最小化、托盘运行）；\n- 左侧导航简化为：访问保护 / 设置 / 资讯 / 关于。",
-                      "released_at":  "2026-12-12T09:11:33Z"
                   }
               ]
 }

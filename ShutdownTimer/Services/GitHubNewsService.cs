@@ -165,16 +165,16 @@ namespace ShutdownTimer.Services
         private const string Owner = "MEIMAOA";
         private const int CacheMinutes = 30;
 
-        /// <summary>主页展示的仓库（全名 owner/repo），数组顺序即显示顺序。</summary>
+        /// <summary>主页展示的仓库（全名 owner/repo），数组顺序即显示顺序（MEIMAO-A 团队仓库置顶）。</summary>
         private static readonly string[] Repos =
         {
+            "MEIMAO-A/FolderGuard",
             "MEIMAOA/ShutdownTimer-Edu",
             "MEIMAOA/ShutdownTimer-Custom",
             "MEIMAOA/ShutdownTimer",
             "MEIMAOA/SysKit",
             "MEIMAOA/SnakeLauncher",
-            "MEIMAOA/SnakeGame",
-            "MEIMAO-A/FolderGuard"
+            "MEIMAOA/SnakeGame"
         };
 
         private static readonly HttpClient _http = CreateHttpClient();

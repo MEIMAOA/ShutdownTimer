@@ -6,13 +6,13 @@ import os
 import urllib.request
 
 REPOS = [
+    "MEIMAO-A/FolderGuard",
     "MEIMAOA/ShutdownTimer-Edu",
     "MEIMAOA/ShutdownTimer-Custom",
     "MEIMAOA/ShutdownTimer",
     "MEIMAOA/SysKit",
     "MEIMAOA/SnakeLauncher",
     "MEIMAOA/SnakeGame",
-    "MEIMAO-A/FolderGuard",
 ]
 TOKEN = os.environ.get("GH_TOKEN", "")
 
