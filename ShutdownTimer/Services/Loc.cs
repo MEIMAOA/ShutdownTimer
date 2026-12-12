@@ -79,6 +79,7 @@ namespace ShutdownTimer.Services
             Add("外观体验", "外觀體驗", "Appearance", "外観", "모양");
             Add("检查更新", "檢查更新", "Check for Updates", "更新チェック", "업데이트 확인");
             Add("软件管控", "軟體管控", "App Control", "アプリ管理", "앱 관리");
+            Add("教室工具", "教室工具", "Classroom Tools", "教室ツール", "교실 도구");
             Add("关于", "關於", "About", "情報", "정보");
             Add("设置", "設置", "Settings", "設定", "설정");
 

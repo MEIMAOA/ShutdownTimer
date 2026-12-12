@@ -75,8 +75,11 @@ namespace ShutdownTimer
             NavView.PaneOpened += (s, ev) => LocalizePaneToggle();
             NavView.PaneClosed += (s, ev) => LocalizePaneToggle();
 
-            // 教育分支版/定制版显示"软件管控"入口
+            // 教育分支版/定制版显示"软件管控""教室工具"入口
             EducationNavItem.Visibility = BuildInfo.HasEduFeatures
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+            ClassroomNavItem.Visibility = BuildInfo.HasEduFeatures
                 ? Visibility.Visible
                 : Visibility.Collapsed;
 
@@ -767,6 +770,7 @@ namespace ShutdownTimer
             "appearance" => "外观体验",
             "update" => "检查更新",
             "education" => "软件管控",
+            "classroom" => "教室工具",
             "about" => "关于",
             "settings" => "设置",
             _ => ""
@@ -859,6 +863,7 @@ namespace ShutdownTimer
                 "appearance" => typeof(AppearancePage),
                 "update" => typeof(UpdatePage),
                 "education" => typeof(EducationPage),
+                "classroom" => typeof(ClassroomPage),
                 "about" => typeof(AboutPage),
                 "settings" => typeof(SettingsPage),
                 _ => null

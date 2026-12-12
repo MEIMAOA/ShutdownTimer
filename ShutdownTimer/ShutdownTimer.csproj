@@ -34,7 +34,7 @@
 		<SelfContained>true</SelfContained>
 		<AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
 
-		<Version>2.2.2.2</Version>
+		<Version>2.2.2.3</Version>
 
 		<!-- 教育分支版开关（构建时传 -p:EducationBuild=true） -->
 		<EducationBuild Condition="'$(EducationBuild)' == ''">false</EducationBuild>
@@ -44,12 +44,12 @@
 
 	<PropertyGroup Condition="'$(EducationBuild)' == 'true'">
 		<DefineConstants>$(DefineConstants);EDUCATION</DefineConstants>
-		<Version>1.2.2.2</Version>
+		<Version>1.2.2.3</Version>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(CustomBuild)' == 'true'">
 		<DefineConstants>$(DefineConstants);CUSTOM</DefineConstants>
-		<Version>1.2.2.2</Version>
+		<Version>1.2.2.3</Version>
 	</PropertyGroup>
 
 	<!-- ============================================================
@@ -106,8 +106,11 @@
 			<Generator>MSBuild:Compile</Generator>
 		</Page>
 
-		<!-- 教育分支版专属页面（编译始终包含，运行时按 BuildInfo.IsEducation 隐藏入口） -->
+		<!-- 教育分支版专属页面（编译始终包含，运行时按 BuildInfo.HasEduFeatures 隐藏入口） -->
 		<Page Update="Pages\EducationPage.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</Page>
+		<Page Update="Pages\ClassroomPage.xaml">
 			<Generator>MSBuild:Compile</Generator>
 		</Page>
 
