@@ -75,11 +75,13 @@ namespace ShutdownTimer
             NavView.PaneOpened += (s, ev) => LocalizePaneToggle();
             NavView.PaneClosed += (s, ev) => LocalizePaneToggle();
 
-            // 教育分支版/定制版显示"软件管控""教室工具"入口
+            // "软件管控"：教育分支版与定制版均可用
             EducationNavItem.Visibility = BuildInfo.HasEduFeatures
                 ? Visibility.Visible
                 : Visibility.Collapsed;
-            ClassroomNavItem.Visibility = BuildInfo.HasEduFeatures
+
+            // "教室工具"：仅教育分支版可用的新功能，定制版不提供
+            ClassroomNavItem.Visibility = BuildInfo.IsEducation
                 ? Visibility.Visible
                 : Visibility.Collapsed;
 
@@ -730,7 +732,8 @@ namespace ShutdownTimer
 
             foreach (var menuItem in NavView.MenuItems)
             {
-                if (menuItem is NavigationViewItem nvi && nvi.Tag?.ToString() == tag)
+                if (menuItem is NavigationViewItem nvi && nvi.Tag?.ToString() == tag
+                    && nvi.Visibility == Visibility.Visible)
                 {
                     target = nvi;
                     break;
@@ -741,7 +744,8 @@ namespace ShutdownTimer
             {
                 foreach (var footerItem in NavView.FooterMenuItems)
                 {
-                    if (footerItem is NavigationViewItem nvi && nvi.Tag?.ToString() == tag)
+                    if (footerItem is NavigationViewItem nvi && nvi.Tag?.ToString() == tag
+                        && nvi.Visibility == Visibility.Visible)
                     {
                         target = nvi;
                         break;
@@ -846,6 +850,14 @@ namespace ShutdownTimer
             if (args.SelectedItem is not NavigationViewItem item) return;
 
             string tag = item.Tag?.ToString() ?? string.Empty;
+
+            // 教室工具仅教育分支版可用
+            if (string.Equals(tag, "classroom", StringComparison.OrdinalIgnoreCase)
+                && !BuildInfo.IsEducation)
+            {
+                return;
+            }
+
             Type? pageType = tag switch
             {
                 "home" => typeof(HomePage),
