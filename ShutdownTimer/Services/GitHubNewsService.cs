@@ -165,14 +165,16 @@ namespace ShutdownTimer.Services
         private const string Owner = "MEIMAOA";
         private const int CacheMinutes = 30;
 
-        private static readonly string[] RepoNames =
+        /// <summary>主页展示的仓库（全名 owner/repo），数组顺序即显示顺序。</summary>
+        private static readonly string[] Repos =
         {
-            "ShutdownTimer-Edu",
-            "ShutdownTimer-Custom",
-            "ShutdownTimer",
-            "SysKit",
-            "SnakeLauncher",
-            "SnakeGame"
+            "MEIMAOA/ShutdownTimer-Edu",
+            "MEIMAOA/ShutdownTimer-Custom",
+            "MEIMAOA/ShutdownTimer",
+            "MEIMAOA/SysKit",
+            "MEIMAOA/SnakeLauncher",
+            "MEIMAOA/SnakeGame",
+            "MEIMAO-A/FolderGuard"
         };
 
         private static readonly HttpClient _http = CreateHttpClient();
@@ -209,24 +211,25 @@ namespace ShutdownTimer.Services
                 return result;
             }
 
-            // 优先从国内镜像获取静态 news.json（只需 1 次请求，国内速度快）
+            // 统一数据源：以 Repos 列表为准，逐个取数据（镜像 news.json 优先，缺的再走 API 补齐）
             var mirrored = await TryFetchFromMirrorAsync();
-            if (mirrored != null && mirrored.Count > 0)
-            {
-                SaveCache(mirrored);
-                result.Repos = mirrored;
-                result.FetchedAt = DateTime.Now;
-                return result;
-            }
 
             var repos = new List<RepoInfo>();
             bool rateLimited = false;
 
-            foreach (var repo in RepoNames)
+            foreach (var fullName in Repos)
             {
+                // 1) 镜像里有 → 直接用镜像数据（快）
+                if (mirrored != null && mirrored.TryGetValue(fullName, out var fromMirror))
+                {
+                    repos.Add(fromMirror);
+                    continue;
+                }
+
+                // 2) 镜像没有 → 用 API 补齐（慢，但保证所有仓库都能显示）
                 try
                 {
-                    var (info, status) = await FetchRepoAsync(repo);
+                    var (info, status) = await FetchRepoAsync(fullName);
                     if (info != null)
                     {
                         repos.Add(info);
@@ -270,8 +273,8 @@ namespace ShutdownTimer.Services
             "https://github.com/MEIMAOA/ShutdownTimer/raw/main/news.json"
         };
 
-        /// <summary>从镜像获取静态 news.json（一次请求拿全部仓库资讯），失败返回 null。</summary>
-        private static async Task<List<RepoInfo>?> TryFetchFromMirrorAsync()
+        /// <summary>从镜像获取静态 news.json（一次请求拿全部仓库资讯），按 full_name 建索引；失败返回 null。</summary>
+        private static async Task<Dictionary<string, RepoInfo>?> TryFetchFromMirrorAsync()
         {
             foreach (var url in NewsMirrors)
             {
@@ -289,13 +292,14 @@ namespace ShutdownTimer.Services
                     else if (root.TryGetProperty("repos", out var r) && r.ValueKind == JsonValueKind.Array) arr = r;
                     else continue;
 
-                    var list = new List<RepoInfo>();
+                    var map = new Dictionary<string, RepoInfo>(StringComparer.OrdinalIgnoreCase);
                     foreach (var item in arr.EnumerateArray())
                     {
                         var info = ParseRepoFromNews(item);
-                        if (info != null) list.Add(info);
+                        if (info != null && !string.IsNullOrEmpty(info.FullName))
+                            map[info.FullName] = info;
                     }
-                    if (list.Count > 0) return list;
+                    if (map.Count > 0) return map;
                 }
                 catch { }
             }
@@ -366,21 +370,6 @@ namespace ShutdownTimer.Services
             catch { }
 
             return (info, status);
-        }
-
-        /// <summary>按 "owner/repo" 拉取单个仓库资讯（供主页补充 FolderGuard 等跨组织项目）。</summary>
-        public static async Task<RepoInfo?> FetchRepoByFullNameAsync(string fullName)
-        {
-            try
-            {
-                // 主页补充仓库走直连 + 短超时，避免代理镜像拖住整个主页。
-                var (info, _) = await FetchRepoAsync(fullName, directOnly: true);
-                return info;
-            }
-            catch
-            {
-                return null;
-            }
         }
 
         /// <summary>国内 GitHub API 代理前缀（allorigins 可转发 api.github.com）。</summary>

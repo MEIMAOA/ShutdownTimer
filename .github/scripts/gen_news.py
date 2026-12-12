@@ -5,8 +5,15 @@ import json
 import os
 import urllib.request
 
-OWNER = "MEIMAOA"
-REPOS = ["ShutdownTimer-Edu", "ShutdownTimer", "SysKit", "SnakeLauncher", "SnakeGame"]
+REPOS = [
+    "MEIMAOA/ShutdownTimer-Edu",
+    "MEIMAOA/ShutdownTimer-Custom",
+    "MEIMAOA/ShutdownTimer",
+    "MEIMAOA/SysKit",
+    "MEIMAOA/SnakeLauncher",
+    "MEIMAOA/SnakeGame",
+    "MEIMAO-A/FolderGuard",
+]
 TOKEN = os.environ.get("GH_TOKEN", "")
 
 
@@ -26,12 +33,12 @@ def main():
     repos = []
     for name in REPOS:
         try:
-            d = get(f"https://api.github.com/repos/{OWNER}/{name}")
+            d = get(f"https://api.github.com/repos/{name}")
         except Exception as e:  # noqa: BLE001
             print("skip", name, e)
             continue
         try:
-            rel = get(f"https://api.github.com/repos/{OWNER}/{name}/releases/latest")
+            rel = get(f"https://api.github.com/repos/{name}/releases/latest")
         except Exception:  # noqa: BLE001
             rel = {}
 

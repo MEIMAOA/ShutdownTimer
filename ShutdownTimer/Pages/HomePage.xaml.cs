@@ -1,6 +1,5 @@
 using System;
 using System.Diagnostics;
-using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -67,56 +66,11 @@ namespace ShutdownTimer.Pages
                     : "";
 
                 RepoList.ItemsSource = result.Repos;
-
-                // 额外资讯在后台补充，不阻塞主页显示。
-                _ = AppendRelatedReposAsync(result);
             }
             catch (Exception ex)
             {
                 SummaryText.Text = Loc.T("加载失败");
                 StatusText.Text = Loc.T("加载失败") + "：" + ex.Message;
-            }
-        }
-
-        private static readonly string[] RelatedRepos =
-        {
-            "MEIMAO-A/FolderGuard",
-            "MEIMAOA/ShutdownTimer-Custom"
-        };
-
-        private async Task AppendRelatedReposAsync(NewsResult result)
-        {
-            foreach (string fullName in RelatedRepos)
-            {
-                try
-                {
-                    if (result.Repos.Any(r =>
-                            string.Equals(r.FullName, fullName, StringComparison.OrdinalIgnoreCase)))
-                    {
-                        continue;
-                    }
-
-                    RepoInfo? info = await GitHubNewsService.FetchRepoByFullNameAsync(fullName);
-                    if (info is null) continue;
-
-                    result.Repos.Insert(0, info);
-                    DispatcherQueue.TryEnqueue(() =>
-                    {
-                        try
-                        {
-                            RepoList.ItemsSource = null;
-                            RepoList.ItemsSource = result.Repos;
-                            int stars = result.Repos.Sum(r => r.Stars);
-                            SummaryText.Text = Loc.T("共") + " " + result.Repos.Count + " " + Loc.T("个仓库")
-                                + " · " + Loc.T("总计") + " ★ " + stars;
-                        }
-                        catch { }
-                    });
-                }
-                catch
-                {
-                    // 单个补充仓库失败不影响主页。
-                }
             }
         }
 
