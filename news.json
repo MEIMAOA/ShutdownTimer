@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T09:07:50Z",
+  "updated_at": "2026-12-19T08:52:34Z",
   "repos": [
     {
       "full_name": "MEIMAO-A/FolderGuard",
@@ -64,17 +64,17 @@
     {
       "full_name": "MEIMAOA/SysKit",
       "name": "SysKit",
-      "description": "专业 Windows 系统工具箱（SysKit）：硬件信息、性能监控、进程/启动项/服务、系统维护、网络诊断、显示与投影、电源；支持图吧工具箱自动下载安装与 EduKit 自动更新。WPF + WinUI 风格，兼容 Windows 7 SP1+。非商业许可。",
+      "description": "【已终止支持】请转向 https://github.com/MEIMAOA/ShutdownTimer-Edu 。本仓库为 SysKit 最后版本（v1.5.0），启动强制更新并迁移到 ShutdownTimer-Edu。",
       "stars": 2,
       "forks": 0,
       "language": "C#",
       "html_url": "https://github.com/MEIMAOA/SysKit",
       "owner_avatar_url": "https://avatars.githubusercontent.com/u/260392218?v=4",
-      "updated_at": "2026-11-14T08:51:20Z",
-      "latest_release_tag": "v1.4.0",
-      "latest_release_name": "SysKit v1.4.0 · 仓库迁移与磁盘分析",
-      "release_notes": "# SysKit v1.4.0 · 仓库迁移 + 磁盘分析 + SMART + 性能导出\n\n## 仓库迁移\n\n本版本起，GitHub 仓库由 MEIMAOA/EduKit 正式更名为 **MEIMAOA/SysKit**：\n- 新地址：https://github.com/MEIMAOA/SysKit\n- 旧地址（EduKit）自动 301 跳转到新地址；\n- README / 应用内 GitHub 链接 / 自动更新服务均已切换到新仓库；\n- 可执行文件与资产仍沿用内部标识 EduKit.exe / EduKit-v*.zip，保证从 v1.3.0 平滑自动更新。\n\n## 新增功能\n\n- **磁盘分析**：选择任意文件夹或磁盘，扫描**目录占用排名**与**最大的文件**（前 100 个），双击定位文件位置，支持取消；\n- **SMART 硬盘健康详情**：读取硬盘温度、通电时长、重映射扇区、预测失败状态（root\\WMI，需管理员权限）；\n- **性能监控导出**：把 CPU / 内存 / 磁盘 / 网络历史曲线一键导出为 CSV；\n- 版本号 1.4.0，截图与自检更新。\n\n## 下载与使用\n\n1. 下载 `EduKit-v1.4.0.zip` 解压到有写入权限的目录；\n2. 双击 `EduKit.exe` 运行；\n3. 需要 .NET Framework 4.6.2+（Windows 10/11 通常自带 4.8；Windows 7 请先安装 SP1 与 [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48)）。\n\n## 校验\n\n- SHA256：`59913cfc2750cb113136265d34f2beba4b857f7d1115271207d988596dfa1f9b`\n- 大小：150675 字节\n\n## 开源协议\n\n[PolyForm Noncommercial License 1.0.0](https://github.com/MEIMAOA/SysKit/blob/main/LICENSE) © 2026 MEIMAOA（禁止商业使用）",
-      "released_at": "2026-10-31T03:31:28Z"
+      "updated_at": "2026-12-18T12:40:54Z",
+      "latest_release_tag": "v1.5.0",
+      "latest_release_name": "SysKit v1.5.0 · 最终版（已终止支持 · 修复下载）",
+      "release_notes": "# SysKit v1.5.0 · 最终版（已终止支持，强制更新）\n\n> **本版本为「系统工具箱 SysKit」的最后一个版本，已终止支持。请转向继任项目 [ShutdownTimer-Edu](https://github.com/MEIMAOA/ShutdownTimer-Edu)。**\n>\n> 注：继任项目 ShutdownTimer-Edu 不支持 Windows 7。\n>\n> 本页 v1.5.0 已于 2026-12-18 重新发布（覆盖原 v1.5.0 资产）：修复强制更新卡在「正在准备下载…」的问题。\n\n## 主要变化\n\n- **更新链接迁移**：程序内 GitHub 链接、更新检查、设置页与 README 全部改为 `https://github.com/MEIMAOA/ShutdownTimer-Edu`；\n- **强制更新**：每次启动都会弹出不可跳过的「已终止支持」窗口（X / Esc / Alt+F4 均无法关闭），只能「立即更新到 ShutdownTimer-Edu」或「退出程序」；\n- **自动迁移流程**：从 ShutdownTimer-Edu 的 Releases 下载最新 win-x64 包（约 130 MB）→ 校验 SHA256 → 解压到 `%LOCALAPPDATA%\\ShutdownTimer-Edu\\app`（不可写时回退 AppData 或程序目录）→ 启动新程序 → SysKit 自动退出；\n- **修复强制更新卡在「正在准备下载…」**：GitHub 资源下载改为 **Range 分片并行**（256 KB 分片、32 连接、断点续传式重试、签名链接过期自动刷新、实时进度 / 速度 / 剩余时间），并新增「取消下载」；\n- **启动新程序**改用 CreateProcess 并清除 Zone.Identifier，避免「打开文件 - 安全警告」弹窗（此前被置顶的强制更新窗口遮挡）；需要管理员权限时自动回退 UAC 提权；\n- 状态细分「连接 / 下载 / 校验 / 解压 / 启动」，下载临时文件改存安装目录（不再依赖 `%TEMP%`）；\n- 自检新增「迁移目标检查」；新增下载进度实测截图（共 28 张）。\n\n## 下载与使用\n\n- **旧版本用户**：启动旧版后按提示点击「立即更新到 ShutdownTimer-Edu」即可自动迁移（需要能访问 GitHub）；\n- **新用户**：请直接前往 [ShutdownTimer-Edu](https://github.com/MEIMAOA/ShutdownTimer-Edu) 下载，无需安装 SysKit。\n\n## 校验\n\n- SHA256：`6749136a47d11baddf3f27253186506dd118dac8ed1c43c6f308253ed1d6fcf3`\n- 大小：158470 字节\n\n## 开源协议\n\n[PolyForm Noncommercial License 1.0.0](https://github.com/MEIMAOA/SysKit/blob/main/LICENSE) © 2026 MEIMAOA（禁止商业使用）",
+      "released_at": "2026-12-18T11:30:40Z"
     },
     {
       "full_name": "MEIMAOA/SnakeLauncher",
