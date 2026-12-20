@@ -187,13 +187,6 @@ namespace ShutdownTimer.Pages
         {
             if (_update == null || string.IsNullOrEmpty(_update.DownloadUrl)) return;
 
-            // MSIX 打包版：无法用 ZIP 自更新（安装目录只读），改走 Store / 重新安装 MSIX
-            if (BuildInfo.IsPackaged)
-            {
-                StatusText.Text = Loc.T("打包版（MSIX）请通过 Microsoft Store 或重新安装新版 MSIX 进行更新。");
-                return;
-            }
-
             // 定制版：更新需要密码
             if (BuildInfo.IsCustom)
             {

@@ -313,7 +313,6 @@ namespace ShutdownTimer.Services
             Add("点击上方「检查更新」按钮开始检测。", "點擊上方「檢查更新」按鈕開始檢測。", "Click Check for Updates above to start.", "上の「更新チェック」をクリックして開始。", "위의 업데이트 확인 버튼을 눌러 시작하세요.");
             Add("关于自动更新", "關於自動更新", "About Auto Update", "自動更新について", "자동 업데이트 정보");
             Add("已是最新版本", "已是最新版本", "You're up to date", "最新バージョンです", "최신 버전입니다");
-            Add("打包版（MSIX）请通过 Microsoft Store 或重新安装新版 MSIX 进行更新。", "打包版（MSIX）請透過 Microsoft Store 或重新安裝新版 MSIX 進行更新。", "This MSIX-packaged build updates via Microsoft Store or by installing the new MSIX.", "MSIX パッケージ版は Microsoft Store または新しい MSIX の再インストールで更新してください。", "MSIX 패키지 버전은 Microsoft Store 또는 새 MSIX 재설치로 업데이트하세요.");
             Add("发现新版本", "發現新版本", "New Version Found", "新しいバージョン", "새 버전 발견");
             Add("将切换到", "將切換到", "Switch to", "切り替え:", "전환:");
 
