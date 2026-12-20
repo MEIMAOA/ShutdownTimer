@@ -28,6 +28,21 @@ namespace ShutdownTimer.Services
         /// <summary>是否包含教育分支版的独占功能（软件管控、Alt+L 退出、进程守护）。教育版与定制版均为 true。</summary>
         public static bool HasEduFeatures => IsEducation || IsCustom;
 
+        /// <summary>是否以 MSIX 打包方式运行（有包标识）。打包版不能走 ZIP 自更新。</summary>
+        public static bool IsPackaged { get; } = DetectPackaged();
+
+        private static bool DetectPackaged()
+        {
+            try
+            {
+                return Windows.ApplicationModel.Package.Current != null;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         /// <summary>当前程序集版本 + 版本后缀（教育版 -Edu / 定制版 -Custom）。</summary>
         public static string GetDisplayVersion()
         {

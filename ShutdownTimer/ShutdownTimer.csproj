@@ -29,12 +29,13 @@
 		<PublishTrimmed>false</PublishTrimmed>
 		<PublishReadyToRun>false</PublishReadyToRun>
 
-		<WindowsPackageType>None</WindowsPackageType>
+		<!-- 默认非打包（ZIP 分发）；MSIX 打包用 -p:MsixBuild=true -->
+		<WindowsPackageType Condition="'$(WindowsPackageType)' == '' and '$(MsixBuild)' != 'true'">None</WindowsPackageType>
 		<WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
 		<SelfContained>true</SelfContained>
 		<AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
 
-		<Version>2.2.2.4</Version>
+		<Version>2.2.2.5</Version>
 
 		<!-- 教育分支版开关（构建时传 -p:EducationBuild=true） -->
 		<EducationBuild Condition="'$(EducationBuild)' == ''">false</EducationBuild>
@@ -44,13 +45,34 @@
 
 	<PropertyGroup Condition="'$(EducationBuild)' == 'true'">
 		<DefineConstants>$(DefineConstants);EDUCATION</DefineConstants>
-		<Version>1.2.2.4</Version>
+		<Version>1.2.2.5</Version>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(CustomBuild)' == 'true'">
 		<DefineConstants>$(DefineConstants);CUSTOM</DefineConstants>
-		<Version>1.2.2.4</Version>
+		<Version>1.2.2.5</Version>
 	</PropertyGroup>
+
+	<!-- ============================================================
+       MSIX 打包开关（-p:MsixBuild=true）：
+       生成 .msix（商店/侧载分发），默认仍为非打包（ZIP 分发）
+       ============================================================ -->
+	<PropertyGroup Condition="'$(MsixBuild)' == 'true'">
+		<WindowsPackageType>MSIX</WindowsPackageType>
+		<GenerateAppxPackageOnBuild>true</GenerateAppxPackageOnBuild>
+		<AppxBundle>Never</AppxBundle>
+		<AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
+	</PropertyGroup>
+
+	<!-- MSIX 清单：三个版本各自的包标识/显示名/版本 -->
+	<ItemGroup Condition="'$(WindowsPackageType)' != 'None'">
+		<AppxManifest Include="Package.appxmanifest"
+		              Condition="'$(EducationBuild)' != 'true' and '$(CustomBuild)' != 'true'" />
+		<AppxManifest Include="Package.Edu.appxmanifest"
+		              Condition="'$(EducationBuild)' == 'true'" />
+		<AppxManifest Include="Package.Custom.appxmanifest"
+		              Condition="'$(CustomBuild)' == 'true'" />
+	</ItemGroup>
 
 	<!-- ============================================================
        XAML 页面注册
