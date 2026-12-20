@@ -1,5 +1,5 @@
 {
-    "updated_at":  "2026-12-20T02:36:25Z",
+    "updated_at":  "2026-12-20T05:01:42Z",
     "repos":  [
                   {
                       "full_name":  "MEIMAO-A/FolderGuard",
@@ -11,10 +11,10 @@
                       "html_url":  "https://github.com/MEIMAO-A/FolderGuard",
                       "owner_avatar_url":  "https://avatars.githubusercontent.com/u/347637475?v=4",
                       "updated_at":  "2026-12-06T06:12:38Z",
-                      "latest_release_tag":  "v2.7.1",
-                      "latest_release_name":  "MEIMAO-A FolderGuard 2.7.1",
-                      "release_notes":  "## MEIMAO-A FolderGuard 2.7.1\n\n### 构建\n- **正式版**：完整功能（含子文件夹分级保护、单独密码、可展开目录树）；\n- **Lite 版**：仅移除子文件夹相关功能，其余保护完整保留：\n  - 扁平文件夹列表，不允许添加已保护文件夹的子文件夹；\n  - 不提供每文件夹单独密码，统一使用全局访问密码；\n  - 密码遮罩、增强保护（EFS+ACL）、开机自启、更新等功能不变。\n\n### 说明\n两个版本均为 2.7.1，配置互相兼容；Lite 版会忽略已有的子文件夹单独密码。",
-                      "released_at":  "2026-12-12T12:56:13Z"
+                      "latest_release_tag":  "v2.8.0",
+                      "latest_release_name":  "MEIMAO-A FolderGuard 2.8.0",
+                      "release_notes":  "## MEIMAO-A FolderGuard 2.8.0\n\n### 变更\n- **取消激活密钥限制**：安装即可使用，不再需要输入激活码；\n- 新增 **MSIX 安装包**（全信任 WinUI 3 桌面应用），可用于 Microsoft Store 提交或本机安装；\n- 恢复 UWP 路线并保留现有便携 ZIP。\n\n### 资产\n- `FolderGuard-win-x64.zip`：便携版（2.8.0）\n- `FolderGuard-2.8.0-x64.msix`：MSIX 安装包（自签名 `CN=MEIMAO-A`）",
+                      "released_at":  "2026-12-20T02:39:54Z"
                   },
                   {
                       "full_name":  "MEIMAOA/ShutdownTimer-Edu",
@@ -26,10 +26,10 @@
                       "html_url":  "https://github.com/MEIMAOA/ShutdownTimer-Edu",
                       "owner_avatar_url":  "https://avatars.githubusercontent.com/u/260392218?v=4",
                       "updated_at":  "2026-11-20T13:08:29Z",
-                      "latest_release_tag":  "v1.2.2.4-Edu",
-                      "latest_release_name":  "v1.2.2.4-Edu",
-                      "release_notes":  "\u003c!-- SHA256: dee6a0040f6c284e147919128857abac97dc616bb22cdadb04e193c07f0106d1 --\u003e\n\n- 教室工具（课堂计时/随机点名/课程表/值日轮换/局域网快传/快捷启动）仅教育分支版提供",
-                      "released_at":  "2026-12-12T13:52:56Z"
+                      "latest_release_tag":  "v1.2.2.5-Edu",
+                      "latest_release_name":  "v1.2.2.5-Edu",
+                      "release_notes":  "\u003c!-- SHA256: 4e10aacbfe04d4ea6917c2ddb332a97afacf3a0eea77785d13cb0b38ef197796 --\u003e\n\n## 本版变更\n- 新增 MSIX 安装包（WinUI 3 单项目 MSIX），支持侧载安装与提交 Microsoft Store\n- MSIX 打包版不再走 ZIP 自更新（安装目录只读），改为通过 Store 或重新安装新版 MSIX 更新\n- 三个版本各有独立包标识与显示名：时序 / ShutdownTimer-Edu / ShutdownTimer-Custom\n\n## 资产说明\n- 绿色版 ZIP：解压即用\n- MSIX：安装包\n- ShutdownTimer-CodeSign.cer：签名公钥，侧载安装前需信任\n\n## 侧载安装 MSIX\n1. 双击 ShutdownTimer-CodeSign.cer → 安装证书 → 选择「本地计算机」或「当前用户」→ 放入「受信任的根证书颁发机构」→ 完成\n2. 双击 .msix → 安装\n\n## 提交 Microsoft Store\n1. 将清单里的 Publisher 改为 Partner Center 分配的发布者 CN（当前为占位 CN=18787）\n2. 用该发布者对应的证书签名，或直接上传让 Store 重新签名\n\nMSIX SHA256: b261383c1e0d58f4ee58e6d2420c3fa1525bf0c8ccd831b804b2f153cd500fea",
+                      "released_at":  "2026-12-20T02:48:13Z"
                   },
                   {
                       "full_name":  "MEIMAOA/ShutdownTimer-Custom",
@@ -41,10 +41,10 @@
                       "html_url":  "https://github.com/MEIMAOA/ShutdownTimer-Custom",
                       "owner_avatar_url":  "https://avatars.githubusercontent.com/u/260392218?v=4",
                       "updated_at":  "2026-12-05T03:29:49Z",
-                      "latest_release_tag":  "v1.2.2.4-Custom",
-                      "latest_release_name":  "v1.2.2.4-Custom",
-                      "release_notes":  "\u003c!-- SHA256: b790c8e7a62b1f538c258f2abb37d96b18cb0d52cebd9743401197e30e501657 --\u003e\n\n- 移除教室工具：课堂计时/随机点名/课程表/值日轮换/局域网快传/快捷启动 仅教育分支版提供，定制版保留软件管控等原有功能",
-                      "released_at":  "2026-12-12T13:57:51Z"
+                      "latest_release_tag":  "v1.2.2.5-Custom",
+                      "latest_release_name":  "v1.2.2.5-Custom",
+                      "release_notes":  "\u003c!-- SHA256: 643d8b7be4c0cc65fb049d71af7cb9b1057fb68df5c6124062352c97388581eb --\u003e\n\n## 本版变更\n- 新增 MSIX 安装包（WinUI 3 单项目 MSIX），支持侧载安装与提交 Microsoft Store\n- MSIX 打包版不再走 ZIP 自更新（安装目录只读），改为通过 Store 或重新安装新版 MSIX 更新\n- 三个版本各有独立包标识与显示名：时序 / ShutdownTimer-Edu / ShutdownTimer-Custom\n\n## 资产说明\n- 绿色版 ZIP：解压即用\n- MSIX：安装包\n- ShutdownTimer-CodeSign.cer：签名公钥，侧载安装前需信任\n\n## 侧载安装 MSIX\n1. 双击 ShutdownTimer-CodeSign.cer → 安装证书 → 选择「本地计算机」或「当前用户」→ 放入「受信任的根证书颁发机构」→ 完成\n2. 双击 .msix → 安装\n\n## 提交 Microsoft Store\n1. 将清单里的 Publisher 改为 Partner Center 分配的发布者 CN（当前为占位 CN=18787）\n2. 用该发布者对应的证书签名，或直接上传让 Store 重新签名\n\nMSIX SHA256: 8adde2c285d84529f9780c60d4b2c484a6fe5dc07638b9519c7a7080579cb7f3",
+                      "released_at":  "2026-12-20T02:58:45Z"
                   },
                   {
                       "full_name":  "MEIMAOA/ShutdownTimer",
@@ -56,10 +56,10 @@
                       "html_url":  "https://github.com/MEIMAOA/ShutdownTimer",
                       "owner_avatar_url":  "https://avatars.githubusercontent.com/u/260392218?v=4",
                       "updated_at":  "2026-11-19T11:28:47Z",
-                      "latest_release_tag":  "v2.2.2.4",
-                      "latest_release_name":  "v2.2.2.4",
-                      "release_notes":  "\u003c!-- SHA256: 78afe7f7363b1baf85081a3168990a5e47fd051b478ed7076f345a7f3458f9c2 --\u003e\n\n- 教室工具改为仅教育分支版可用（定制版不再显示）",
-                      "released_at":  "2026-12-12T13:48:05Z"
+                      "latest_release_tag":  "v2.2.2.5",
+                      "latest_release_name":  "v2.2.2.5",
+                      "release_notes":  "\u003c!-- SHA256: 42d4668f681ed96ef844cffd5e4139b8051339e8e8a263f6302b8a73cec9691f --\u003e\n\n## 本版变更\n- 新增 MSIX 安装包（WinUI 3 单项目 MSIX），支持侧载安装与提交 Microsoft Store\n- MSIX 打包版不再走 ZIP 自更新（安装目录只读），改为通过 Store 或重新安装新版 MSIX 更新\n- 三个版本各有独立包标识与显示名：时序 / ShutdownTimer-Edu / ShutdownTimer-Custom\n\n## 资产说明\n- 绿色版 ZIP：解压即用\n- MSIX：安装包\n- ShutdownTimer-CodeSign.cer：签名公钥，侧载安装前需信任\n\n## 侧载安装 MSIX\n1. 双击 ShutdownTimer-CodeSign.cer → 安装证书 → 选择「本地计算机」或「当前用户」→ 放入「受信任的根证书颁发机构」→ 完成\n2. 双击 .msix → 安装\n\n## 提交 Microsoft Store\n1. 将清单里的 Publisher 改为 Partner Center 分配的发布者 CN（当前为占位 CN=18787）\n2. 用该发布者对应的证书签名，或直接上传让 Store 重新签名\n\nMSIX SHA256: f9aa1f5171e936a2c727c0a465f1f47d1ed803a59f8294e8db2b99b71d159869",
+                      "released_at":  "2026-12-20T02:40:26Z"
                   },
                   {
                       "full_name":  "MEIMAOA/SysKit",
