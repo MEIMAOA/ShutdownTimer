@@ -18,6 +18,8 @@
                     <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent"/>
                     <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent"/>
                     <SolidColorBrush x:Key="NavigationViewTopPaneBackground" Color="Transparent"/>
+                    <!-- 内置 FolderGuard 的全屏密码遮罩背景 -->
+                    <SolidColorBrush x:Key="LockBackdropBrush" Color="#B80B0D14"/>
 
                     <!-- 卡片样式（引用主题相关的画刷） -->
                     <Style x:Key="SettingsCardBorderStyle" TargetType="Border">

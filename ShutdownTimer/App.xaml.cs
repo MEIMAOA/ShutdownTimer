@@ -47,11 +47,11 @@ namespace ShutdownTimer
                 return;
             }
 
+            // FolderGuard 的保护引擎已内置：在主进程 UI 线程启动，守护子进程不重复启动。
+            FolderProtectionService.Initialize();
+
             // 主进程：教育分支版启动进程守护
             ProcessGuard.StartAsMain();
-
-            // 与 FolderGuard 联动：互相进程守护（三个版本共用）。
-            LinkedGuard.StartMain();
 
             if (silent)
             {
