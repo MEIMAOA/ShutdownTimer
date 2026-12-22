@@ -5,7 +5,7 @@ MEIMAO-A 组织维护的 ShutdownTimer 正式版。自 `v2.3.0.0` 起，原先�
 - 当前正式版：`v2.3.0.0`
 - 仓库：<https://github.com/MEIMAO-A/ShutdownTimer>
 - 更新渠道：`Official`
-- 旧仓库 `MEIMAOA/ShutdownTimer` 的源码、标签和全部 33 个历史 Release（35 个资产）已迁移到本仓库，旧仓库仅归档保留。
+- 原仓库 `MEIMAOA/ShutdownTimer` 的源码、标签和全部 33 个历史 Release（35 个资产）已迁移到本仓库；原仓库已取消归档并同步接收本版本的提交、标签与 Release，两处均可获取并构建最新正式版。
 
 ## 三种版本与内置文件夹保护
 
