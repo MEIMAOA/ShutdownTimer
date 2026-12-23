@@ -150,7 +150,7 @@ namespace ShutdownTimer.Services
                 {
                     _recordingNotice ??= new RecordingNoticeWindow();
                     _recordingNotice.ShowNotice(
-                        $"录制进程：{string.Join("、", detection.Processes)} · 保护已扩大到受保护文件夹的上级目录");
+                        string.Format(Loc.T("录制进程：{0} · 保护已扩大到受保护文件夹的上级目录"), string.Join("、", detection.Processes)));
                 }
                 else
                 {

@@ -204,7 +204,7 @@ internal sealed class GuardEngine : IDisposable
         else
         {
             Log.Info($"密码错误，返回上一级：{session.Path}");
-            session.Overlay?.ShowError("密码错误，正在返回上一级…");
+            session.Overlay?.ShowError(ShutdownTimer.Services.Loc.T("密码错误，正在返回上一级…"));
             await DelayOnUiAsync(520);
             await ReturnToParentAsync(session);
             session.Finished = true;
@@ -219,7 +219,7 @@ internal sealed class GuardEngine : IDisposable
         session.Busy = true;
 
         Log.Info($"用户取消，返回上一级：{session.Path}");
-        session.Overlay?.SetBusy("正在返回上一级…");
+        session.Overlay?.SetBusy(ShutdownTimer.Services.Loc.T("正在返回上一级…"));
         await DelayOnUiAsync(140);
         await ReturnToParentAsync(session);
         session.Finished = true;

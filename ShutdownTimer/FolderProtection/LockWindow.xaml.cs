@@ -5,6 +5,7 @@ using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using ShutdownTimer.Services;
 using Windows.Graphics;
 using Windows.UI;
 using VirtualKey = Windows.System.VirtualKey;
@@ -39,6 +40,10 @@ public sealed partial class LockWindow : Window
         _folderPath = folderPath;
         _monitor = monitor;
         _isCard = isCard;
+
+        // 与其它界面一致：文案按当前语言显示，标题使用当前版本的显示名
+        ShutdownTimer.Services.Localizer.Apply(this.Content as FrameworkElement);
+        AppTitleText.Text = $"{BuildInfo.AppName} · {Loc.T("文件夹保护")}";
 
         FolderPathText.Text = folderPath;
         CardHost.Visibility = isCard ? Visibility.Visible : Visibility.Collapsed;
@@ -94,7 +99,7 @@ public sealed partial class LockWindow : Window
     {
         try
         {
-            AppWindow.Title = "MEIMAO-A FolderGuard";
+            AppWindow.Title = $"{BuildInfo.AppName} · {Loc.T("文件夹保护")}";
             if (AppWindow.Presenter is OverlappedPresenter presenter)
             {
                 presenter.SetBorderAndTitleBar(false, false);
@@ -189,22 +194,25 @@ public sealed partial class LockWindow : Window
 
     public void ShowSuccess()
     {
-        SetStatus("密码正确，正在解锁…", StatusKind.Success);
+        SetStatus(Loc.T("密码正确，正在解锁…"), StatusKind.Success);
         SetControlsEnabled(false);
         _busy = true;
     }
+
+    private static Brush ThemeBrush(string key)
+        => Application.Current.Resources[key] as Brush ?? new SolidColorBrush(Microsoft.UI.Colors.Gray);
 
     private void SetStatus(string message, StatusKind kind)
     {
         try
         {
             StatusText.Text = message;
-            StatusText.Foreground = new SolidColorBrush(kind switch
+            StatusText.Foreground = kind switch
             {
-                StatusKind.Error => Color.FromArgb(255, 255, 107, 112),
-                StatusKind.Success => Color.FromArgb(255, 76, 195, 138),
-                _ => Color.FromArgb(255, 160, 168, 184)
-            });
+                StatusKind.Error => ThemeBrush("SystemFillColorCriticalBrush"),
+                StatusKind.Success => ThemeBrush("SystemFillColorSuccessBrush"),
+                _ => ThemeBrush("TextFillColorSecondaryBrush")
+            };
         }
         catch
         {
@@ -226,14 +234,14 @@ public sealed partial class LockWindow : Window
         string password = PasswordInput.Password;
         if (string.IsNullOrEmpty(password))
         {
-            SetStatus("请输入访问密码", StatusKind.Info);
+            SetStatus(Loc.T("请输入访问密码"), StatusKind.Info);
             PasswordInput.Focus(FocusState.Programmatic);
             return;
         }
 
         _busy = true;
         SetControlsEnabled(false);
-        SetStatus("正在验证密码…", StatusKind.Info);
+        SetStatus(Loc.T("正在验证密码…"), StatusKind.Info);
         PasswordSubmitted?.Invoke(password);
     }
 
@@ -243,7 +251,7 @@ public sealed partial class LockWindow : Window
         _cancelRequested = true;
         _busy = true;
         SetControlsEnabled(false);
-        SetStatus("正在返回上一级…", StatusKind.Info);
+        SetStatus(Loc.T("正在返回上一级…"), StatusKind.Info);
         CancelRequested?.Invoke();
     }
 

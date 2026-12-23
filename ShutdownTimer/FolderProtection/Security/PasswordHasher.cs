@@ -1,5 +1,6 @@
 using System;
 using System.Security.Cryptography;
+using ShutdownTimer.Services;
 
 namespace FolderGuard.Security;
 
@@ -44,12 +45,13 @@ public static class PasswordHasher
     /// <summary>返回 null 表示合法，否则返回中文错误提示。</summary>
     public static string? Validate(string? password, string label = "密码")
     {
-        if (string.IsNullOrEmpty(password)) return $"{label}不能为空";
-        if (password.Length < 4) return $"{label}至少需要 4 个字符";
-        if (password.Length > 128) return $"{label}最多 128 个字符";
+        string localizedLabel = Loc.T(label);
+        if (string.IsNullOrEmpty(password)) return string.Format(Loc.T("{0}不能为空"), localizedLabel);
+        if (password.Length < 4) return string.Format(Loc.T("{0}至少需要 4 个字符"), localizedLabel);
+        if (password.Length > 128) return string.Format(Loc.T("{0}最多 128 个字符"), localizedLabel);
         foreach (char ch in password)
         {
-            if (char.IsControl(ch) && ch != '\t') return $"{label}不能包含控制字符";
+            if (char.IsControl(ch) && ch != '\t') return string.Format(Loc.T("{0}不能包含控制字符"), localizedLabel);
         }
         return null;
     }

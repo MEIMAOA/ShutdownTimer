@@ -46,7 +46,8 @@
                               Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
 
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
-                        <TextBlock Text="MEIMAO-A FolderGuard"
+                        <TextBlock x:Name="AppTitleText"
+                                   Text="MEIMAO-A FolderGuard"
                                    FontSize="23" FontWeight="SemiBold"
                                    Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
                         <TextBlock Text="文件夹访问保护 · 访问受保护文件夹需要验证密码"

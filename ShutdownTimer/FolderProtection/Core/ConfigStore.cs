@@ -237,7 +237,7 @@ public sealed class ConfigStore
         {
             Log.Error($"保存配置失败：{FilePath}", ex);
             throw new ConfigSaveException(
-                $"无法写入配置文件。\r\n请通过已安装程序或快捷方式启动 FolderGuard（当前进程可能以低权限运行）。",
+                string.Format(ShutdownTimer.Services.Loc.T("无法写入配置文件。\r\n请通过已安装程序或快捷方式启动 {0}（当前进程可能以低权限运行）。"), ShutdownTimer.Services.BuildInfo.AppName),
                 ex);
         }
     }

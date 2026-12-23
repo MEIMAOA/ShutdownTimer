@@ -33,7 +33,19 @@ namespace ShutdownTimer.Pages
         public FolderProtectionPage()
         {
             this.InitializeComponent();
+
+            // 与其它页面一致：XAML 里的中文文案按当前语言自动翻译
+            ShutdownTimer.Services.Localizer.ApplyOnLoaded(Content as Microsoft.UI.Xaml.FrameworkElement);
+
+            // 说明文案里的程序名随版本变化（时序 / ShutdownTimer-Edu / ShutdownTimer-Custom）
+            SubtitleText.Text = string.Format(Loc.T("FolderGuard 已内置到 {0}：密码遮罩、子文件夹分级保护、单独密码、EFS + ACL 增强保护与录屏检测。"), BuildInfo.AppName);
+            StandaloneNoteText.Text = string.Format(Loc.T("FolderGuard 不再作为独立功能程序运行；设置会立即由 {0} 内置的保护引擎生效。"), BuildInfo.AppName);
+            EngineNoteText.Text = string.Format(Loc.T("• 全屏密码遮罩由 {0} 进程内的保护引擎提供；配置使用 AES-256-GCM 加密并保存多个冗余副本。"), BuildInfo.AppName);
         }
+
+        /// <summary>取主题资源画刷，使状态颜色在浅色 / 深色主题下都与原程序一致。</summary>
+        private static Brush ThemeBrush(string key)
+            => Application.Current.Resources[key] as Brush ?? new SolidColorBrush(Microsoft.UI.Colors.Gray);
 
         protected override void OnNavigatedTo(NavigationEventArgs e)
         {
@@ -41,7 +53,7 @@ namespace ShutdownTimer.Pages
             _service = FolderProtectionService.Current;
             if (_service is null)
             {
-                ShowServiceError("保护服务未启动。请从 ShutdownTimer 主程序启动（守护子进程不提供界面），或查看文件夹保护日志。");
+                ShowServiceError(string.Format(Loc.T("保护服务未启动。请从 {0} 主程序启动（守护子进程不提供界面），或查看文件夹保护日志。"), BuildInfo.AppName));
                 return;
             }
 
@@ -171,7 +183,7 @@ namespace ShutdownTimer.Pages
 
         private void UpdateFolderUi()
         {
-            FolderCountText.Text = $"已保护 {_folders.Count} 个文件夹";
+            FolderCountText.Text = string.Format(Loc.T("已保护 {0} 个文件夹"), _folders.Count);
             EmptyFolderHint.Visibility = _folders.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             RemoveFolderButton.IsEnabled = GetSelectedFolderPath() is not null;
             UpdateSelectedFolderDetails();
@@ -197,8 +209,8 @@ namespace ShutdownTimer.Pages
                 EnhancedToggle.IsEnabled = true;
                 EnhancedToggle.IsOn = enhanced;
                 EnhancedHint.Text = enhanced
-                    ? "已启用：文件内容由 EFS 加密，ACL 仅允许当前用户、SYSTEM 与管理员；原密码遮罩仍然保留。"
-                    : "未启用：启用后使用 Windows EFS 加密文件内容并收紧 ACL（仅 NTFS），其他用户与 PE 无法读取。";
+                    ? Loc.T("已启用：文件内容由 EFS 加密，ACL 仅允许当前用户、SYSTEM 与管理员；原密码遮罩仍然保留。")
+                    : Loc.T("未启用：启用后使用 Windows EFS 加密文件内容并收紧 ACL（仅 NTFS），其他用户与 PE 无法读取。");
             }
             finally
             {
@@ -207,9 +219,9 @@ namespace ShutdownTimer.Pages
 
             bool hasFolderPassword = store.HasFolderPassword(path);
             FolderPasswordStatusText.Text = hasFolderPassword
-                ? "此文件夹已设置单独密码。打开它时需要输入单独密码，而不是全局访问密码；仍然使用最新的 PQC 加密存储。"
-                : "此文件夹未设置单独密码，当前使用全局访问密码。";
-            SetFolderPasswordButton.Content = hasFolderPassword ? "修改单独密码" : "设置单独密码";
+                ? Loc.T("此文件夹已设置单独密码。打开它时需要输入单独密码，而不是全局访问密码；仍然使用最新的 PQC 加密存储。")
+                : Loc.T("此文件夹未设置单独密码，当前使用全局访问密码。");
+            SetFolderPasswordButton.Content = hasFolderPassword ? Loc.T("修改单独密码") : Loc.T("设置单独密码");
             ClearFolderPasswordButton.IsEnabled = hasFolderPassword;
         }
 
@@ -220,25 +232,25 @@ namespace ShutdownTimer.Pages
             int count = store.FolderCount;
             int enhancedCount = store.Config.EnhancedFolders.Count;
             bool active = store.IsConfigured;
-            StatusText.Text = active ? "保护运行中" : "等待添加受保护文件夹";
-            StatusText.Foreground = new SolidColorBrush(active
-                ? Color.FromArgb(255, 76, 195, 138)
-                : Color.FromArgb(255, 230, 168, 62));
+            StatusText.Text = active ? Loc.T("保护运行中") : Loc.T("等待添加受保护文件夹");
+            StatusText.Foreground = ThemeBrush(active
+                ? "SystemFillColorSuccessBrush"
+                : "SystemFillColorCautionBrush");
             StatusDetailText.Text = active
-                ? $"已保护 {count} 个文件夹，其中 {enhancedCount} 个启用 EFS + ACL 增强保护。配置使用 AES-256-GCM 加密保存并带有冗余副本。"
-                : "访问密码已设置，但目前没有受保护文件夹，因此尚不会拦截资源管理器访问。请添加至少一个文件夹。";
+                ? string.Format(Loc.T("已保护 {0} 个文件夹，其中 {1} 个启用 EFS + ACL 增强保护。配置使用 AES-256-GCM 加密保存并带有冗余副本。"), count, enhancedCount)
+                : Loc.T("访问密码已设置，但目前没有受保护文件夹，因此尚不会拦截资源管理器访问。请添加至少一个文件夹。");
 
             if (_service.IsRecordingActive)
             {
                 string names = string.Join("、", _service.RecordingProcesses);
-                RecordingStatusText.Text = $"录屏保护：检测到 {names}。保护范围已扩大到受保护文件夹的上级目录。";
+                RecordingStatusText.Text = string.Format(Loc.T("录屏保护：检测到 {0}。保护范围已扩大到受保护文件夹的上级目录。"), names);
             }
             else
             {
-                RecordingStatusText.Text = "录屏保护：未检测到 OBS、Bandicam、ShareX 等常见录屏软件。";
+                RecordingStatusText.Text = Loc.T("录屏保护：未检测到 OBS、Bandicam、ShareX 等常见录屏软件。");
             }
 
-            LogHintText.Text = $"配置文件：{store.FilePath}\n保护日志：{FolderGuard.Core.Log.FilePath}";
+            LogHintText.Text = string.Format(Loc.T("配置文件：{0}\n保护日志：{1}"), store.FilePath, FolderGuard.Core.Log.FilePath);
         }
 
         private void ShowActionMessage(string message)
@@ -273,7 +285,7 @@ namespace ShutdownTimer.Pages
             string confirm = SetupConfirmPasswordBox.Password;
             string? error = PasswordHasher.Validate(password);
             if (error is null && !string.Equals(password, confirm, StringComparison.Ordinal))
-                error = "两次输入的密码不一致。";
+                error = Loc.T("两次输入的密码不一致。");
             if (error is not null)
             {
                 SetupPasswordError.Text = error;
@@ -291,7 +303,7 @@ namespace ShutdownTimer.Pages
                 SetupPasswordBox.Password = string.Empty;
                 SetupConfirmPasswordBox.Password = string.Empty;
                 RefreshAll();
-                ShowActionMessage("访问密码已设置。现在请添加至少一个受保护的文件夹。");
+                ShowActionMessage(Loc.T("访问密码已设置。现在请添加至少一个受保护的文件夹。"));
             }
             catch (Exception ex)
             {
@@ -299,7 +311,7 @@ namespace ShutdownTimer.Pages
                 try { _service.Store.Load(); _service.NotifyChanged(); } catch { }
                 SetupPasswordBox.Password = string.Empty;
                 SetupConfirmPasswordBox.Password = string.Empty;
-                SetupPasswordError.Text = ex is ConfigSaveException ? ex.Message : "保存访问密码失败：" + ex.Message;
+                SetupPasswordError.Text = ex is ConfigSaveException ? ex.Message : Loc.T("保存访问密码失败：") + ex.Message;
                 SetupPasswordError.Visibility = Visibility.Visible;
             }
             finally
@@ -323,7 +335,7 @@ namespace ShutdownTimer.Pages
             string password = UnlockPasswordBox.Password;
             if (string.IsNullOrEmpty(password))
             {
-                UnlockErrorText.Text = "请输入访问密码。";
+                UnlockErrorText.Text = Loc.T("请输入访问密码。");
                 UnlockErrorText.Visibility = Visibility.Visible;
                 return;
             }
@@ -334,7 +346,7 @@ namespace ShutdownTimer.Pages
 
             if (!ok)
             {
-                UnlockErrorText.Text = "密码错误，请重试。";
+                UnlockErrorText.Text = Loc.T("密码错误，请重试。");
                 UnlockErrorText.Visibility = Visibility.Visible;
                 UnlockPasswordBox.Password = string.Empty;
                 UnlockPasswordBox.Focus(FocusState.Programmatic);
@@ -355,7 +367,7 @@ namespace ShutdownTimer.Pages
         {
             if (_service is null) return;
             _service.RelockAll();
-            ShowActionMessage("已清除所有资源管理器窗口的临时解锁状态。再次打开受保护文件夹时需要重新输入密码。");
+            ShowActionMessage(Loc.T("已清除所有资源管理器窗口的临时解锁状态。再次打开受保护文件夹时需要重新输入密码。"));
         }
 
         // ==================== 受保护文件夹 ====================
@@ -380,23 +392,23 @@ namespace ShutdownTimer.Pages
 
                 if (!PathRules.TryNormalize(selectedPath, out string normalized))
                 {
-                    await ShowMessageAsync("无法添加", "无法识别所选文件夹路径。");
+                    await ShowMessageAsync(Loc.T("无法添加"), Loc.T("无法识别所选文件夹路径。"));
                     return;
                 }
                 if (PathRules.IsDriveRoot(normalized))
                 {
-                    await ShowMessageAsync("无法添加", "不能保护整个磁盘，请选择具体文件夹。");
+                    await ShowMessageAsync(Loc.T("无法添加"), Loc.T("不能保护整个磁盘，请选择具体文件夹。"));
                     return;
                 }
                 if (_folders.Any(x => string.Equals(x, normalized, StringComparison.OrdinalIgnoreCase)))
                 {
-                    await ShowMessageAsync("已经在保护列表中", "该文件夹已经在受保护文件夹中。\n\n" + normalized);
+                    await ShowMessageAsync(Loc.T("已经在保护列表中"), Loc.T("该文件夹已经在受保护文件夹中。") + "\n\n" + normalized);
                     return;
                 }
 
                 if (!_service.Store.AddFolder(normalized, out string canonical))
                 {
-                    await ShowMessageAsync("无法添加", "无法将该文件夹加入保护列表。");
+                    await ShowMessageAsync(Loc.T("无法添加"), Loc.T("无法将该文件夹加入保护列表。"));
                     return;
                 }
 
@@ -409,18 +421,18 @@ namespace ShutdownTimer.Pages
                     _service.Store.Load();
                     _service.NotifyChanged();
                     RefreshManage();
-                    await ShowMessageAsync("保存失败", ex is ConfigSaveException ? ex.Message : ex.Message);
+                    await ShowMessageAsync(Loc.T("保存失败"), ex is ConfigSaveException ? ex.Message : ex.Message);
                     return;
                 }
 
                 RefreshManage(canonical);
-                ShowActionMessage("已添加受保护文件夹：" + canonical + "。设置已立即生效。");
+                ShowActionMessage(string.Format(Loc.T("已添加受保护文件夹：{0}。设置已立即生效。"), canonical));
             }
             catch (Exception ex)
             {
                 FolderGuard.Core.Log.Error("选择文件夹失败", ex);
-                await ShowMessageAsync("选择文件夹失败", string.IsNullOrWhiteSpace(ex.Message)
-                    ? $"错误代码 0x{ex.HResult:X8}" : ex.Message);
+                await ShowMessageAsync(Loc.T("选择文件夹失败"), string.IsNullOrWhiteSpace(ex.Message)
+                    ? string.Format(Loc.T("错误代码 0x{0:X8}"), ex.HResult) : ex.Message);
             }
         }
 
@@ -434,13 +446,12 @@ namespace ShutdownTimer.Pages
             var dialog = new ContentDialog
             {
                 XamlRoot = this.XamlRoot,
-                Title = "移除受保护的文件夹？",
+                Title = Loc.T("移除受保护的文件夹？"),
                 Content = enhanced
-                    ? $"将从保护列表中移除并先解除增强保护：\n\n{selected}\n\n" +
-                      "解除增强保护会解密该文件夹并恢复默认 ACL，之后文件不再受 EFS 保护。\n\n继续？"
-                    : $"将从保护列表中移除：\n\n{selected}\n\n该文件夹不再显示密码遮罩。继续？",
-                PrimaryButtonText = enhanced ? "解除并移除" : "移除",
-                CloseButtonText = "取消",
+                    ? string.Format(Loc.T("将从保护列表中移除并先解除增强保护：\n\n{0}\n\n解除增强保护会解密该文件夹并恢复默认 ACL，之后文件不再受 EFS 保护。\n\n继续？"), selected)
+                    : string.Format(Loc.T("将从保护列表中移除：\n\n{0}\n\n该文件夹不再显示密码遮罩。继续？"), selected),
+                PrimaryButtonText = enhanced ? Loc.T("解除并移除") : Loc.T("移除"),
+                CloseButtonText = Loc.T("取消"),
                 DefaultButton = ContentDialogButton.Close
             };
             if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
@@ -450,7 +461,7 @@ namespace ShutdownTimer.Pages
             {
                 if (enhanced)
                 {
-                    ShowActionMessage("正在解除增强保护（解密并恢复 ACL）…");
+                    ShowActionMessage(Loc.T("正在解除增强保护（解密并恢复 ACL）…"));
                     bool ok;
                     string error;
                     try
@@ -464,8 +475,8 @@ namespace ShutdownTimer.Pages
                     catch (Exception ex) { ok = false; error = ex.Message; }
                     if (!ok)
                     {
-                        ShowActionMessage("解除增强保护失败，已取消移除：" + error);
-                        await ShowMessageAsync("操作失败", "解除增强保护失败，已取消移除。\n\n" + error);
+                        ShowActionMessage(Loc.T("解除增强保护失败，已取消移除：") + error);
+                        await ShowMessageAsync(Loc.T("操作失败"), Loc.T("解除增强保护失败，已取消移除。\n\n") + error);
                         return;
                     }
                     _service.Store.SetEnhanced(selected, false);
@@ -481,12 +492,12 @@ namespace ShutdownTimer.Pages
                     _service.Store.Load();
                     _service.NotifyChanged();
                     RefreshManage();
-                    await ShowMessageAsync("保存失败", ex is ConfigSaveException ? ex.Message : ex.Message);
+                    await ShowMessageAsync(Loc.T("保存失败"), ex is ConfigSaveException ? ex.Message : ex.Message);
                     return;
                 }
 
                 RefreshManage();
-                ShowActionMessage("已移除受保护文件夹：" + selected);
+                ShowActionMessage(Loc.T("已移除受保护文件夹：") + selected);
             }
             finally
             {
@@ -516,16 +527,12 @@ namespace ShutdownTimer.Pages
             var dialog = new ContentDialog
             {
                 XamlRoot = this.XamlRoot,
-                Title = target ? "启用增强保护？" : "解除增强保护？",
+                Title = target ? Loc.T("启用增强保护？") : Loc.T("解除增强保护？"),
                 Content = target
-                    ? $"将对以下文件夹启用 EFS 加密并收紧 ACL：\n\n{path}\n\n" +
-                      "• 其他 Windows 用户与 PE 无法读取文件内容；\n" +
-                      "• 当前用户仍可在资源管理器访问（需要 FolderGuard 访问密码）；\n" +
-                      "• 请确保当前账户的 EFS 证书/密钥可用，丢失将无法恢复文件。\n\n继续？"
-                    : $"将解密该文件夹并恢复默认 ACL：\n\n{path}\n\n" +
-                      "文件内容将不再由 EFS 加密保护，仅保留密码遮罩。继续？",
-                PrimaryButtonText = target ? "启用" : "解除",
-                CloseButtonText = "取消",
+                    ? string.Format(Loc.T("将对以下文件夹启用 EFS 加密并收紧 ACL：\n\n{0}\n\n• 其他 Windows 用户与 PE 无法读取文件内容；\n• 当前用户仍可在资源管理器访问（需要 FolderGuard 访问密码）；\n• 请确保当前账户的 EFS 证书/密钥可用，丢失将无法恢复文件。\n\n继续？"), path)
+                    : string.Format(Loc.T("将解密该文件夹并恢复默认 ACL：\n\n{0}\n\n文件内容将不再由 EFS 加密保护，仅保留密码遮罩。继续？"), path),
+                PrimaryButtonText = target ? Loc.T("启用") : Loc.T("解除"),
+                CloseButtonText = Loc.T("取消"),
                 DefaultButton = ContentDialogButton.Close
             };
             if (await dialog.ShowAsync() != ContentDialogResult.Primary)
@@ -536,7 +543,7 @@ namespace ShutdownTimer.Pages
 
             _busy = true;
             EnhancedToggle.IsEnabled = false;
-            ShowActionMessage(target ? "正在启用增强保护（EFS 加密 + ACL）…" : "正在解除增强保护…");
+            ShowActionMessage(target ? Loc.T("正在启用增强保护（EFS 加密 + ACL）…") : Loc.T("正在解除增强保护…"));
             try
             {
                 bool ok;
@@ -563,9 +570,9 @@ namespace ShutdownTimer.Pages
 
                 if (!ok)
                 {
-                    ShowActionMessage("增强保护操作失败：" + error);
+                    ShowActionMessage(Loc.T("增强保护操作失败：") + error);
                     UpdateStatus();
-                    await ShowMessageAsync("操作失败", error);
+                    await ShowMessageAsync(Loc.T("操作失败"), error);
                     return;
                 }
 
@@ -574,14 +581,14 @@ namespace ShutdownTimer.Pages
                 {
                     _service.SaveAndRefresh();
                     RefreshManage(path);
-                    ShowActionMessage(target ? "已启用增强保护（EFS + ACL）。" : "已解除增强保护（已解密并恢复默认 ACL）。");
+                    ShowActionMessage(target ? Loc.T("已启用增强保护（EFS + ACL）。") : Loc.T("已解除增强保护（已解密并恢复默认 ACL）。"));
                 }
                 catch (Exception ex)
                 {
                     _service.Store.Load();
                     _service.NotifyChanged();
                     RefreshManage(path);
-                    await ShowMessageAsync("保存失败", ex is ConfigSaveException ? ex.Message : ex.Message);
+                    await ShowMessageAsync(Loc.T("保存失败"), ex is ConfigSaveException ? ex.Message : ex.Message);
                 }
             }
             finally
@@ -603,26 +610,26 @@ namespace ShutdownTimer.Pages
         {
             if (_service is null || _busy) return;
 
-            var oldBox = new PasswordBox { PlaceholderText = "当前访问密码", MaxWidth = 360, HorizontalAlignment = HorizontalAlignment.Left };
-            var newBox = new PasswordBox { PlaceholderText = "新访问密码（4–128 个字符）", MaxWidth = 360, HorizontalAlignment = HorizontalAlignment.Left };
-            var confirmBox = new PasswordBox { PlaceholderText = "再次输入新访问密码", MaxWidth = 360, HorizontalAlignment = HorizontalAlignment.Left };
-            var errorText = new TextBlock { Foreground = new SolidColorBrush(Color.FromArgb(255, 255, 107, 112)), TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
+            var oldBox = new PasswordBox { PlaceholderText = Loc.T("当前访问密码"), MaxWidth = 360, HorizontalAlignment = HorizontalAlignment.Left };
+            var newBox = new PasswordBox { PlaceholderText = Loc.T("新访问密码（4–128 个字符）"), MaxWidth = 360, HorizontalAlignment = HorizontalAlignment.Left };
+            var confirmBox = new PasswordBox { PlaceholderText = Loc.T("再次输入新访问密码"), MaxWidth = 360, HorizontalAlignment = HorizontalAlignment.Left };
+            var errorText = new TextBlock { Foreground = ThemeBrush("SystemFillColorCriticalBrush"), TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
             var panel = new StackPanel { Spacing = 10 };
-            panel.Children.Add(new TextBlock { Text = "当前访问密码", Opacity = 0.8 });
+            panel.Children.Add(new TextBlock { Text = Loc.T("当前访问密码"), Opacity = 0.8 });
             panel.Children.Add(oldBox);
-            panel.Children.Add(new TextBlock { Text = "新访问密码", Opacity = 0.8 });
+            panel.Children.Add(new TextBlock { Text = Loc.T("新访问密码"), Opacity = 0.8 });
             panel.Children.Add(newBox);
-            panel.Children.Add(new TextBlock { Text = "确认新访问密码", Opacity = 0.8 });
+            panel.Children.Add(new TextBlock { Text = Loc.T("确认新访问密码"), Opacity = 0.8 });
             panel.Children.Add(confirmBox);
             panel.Children.Add(errorText);
 
             var dialog = new ContentDialog
             {
                 XamlRoot = this.XamlRoot,
-                Title = "修改访问密码",
+                Title = Loc.T("修改访问密码"),
                 Content = panel,
-                PrimaryButtonText = "保存新密码",
-                CloseButtonText = "取消",
+                PrimaryButtonText = Loc.T("保存新密码"),
+                CloseButtonText = Loc.T("取消"),
                 DefaultButton = ContentDialogButton.Primary
             };
 
@@ -632,12 +639,12 @@ namespace ShutdownTimer.Pages
                 string? error = null;
                 try
                 {
-                    if (!_service.VerifyPassword(oldBox.Password)) error = "当前访问密码不正确。";
+                    if (!_service.VerifyPassword(oldBox.Password)) error = Loc.T("当前访问密码不正确。");
                 }
-                catch { error = "无法验证当前访问密码。"; }
+                catch { error = Loc.T("无法验证当前访问密码。"); }
                 if (error is null) error = PasswordHasher.Validate(newBox.Password, "新访问密码");
                 if (error is null && !string.Equals(newBox.Password, confirmBox.Password, StringComparison.Ordinal))
-                    error = "两次输入的新密码不一致。";
+                    error = Loc.T("两次输入的新密码不一致。");
                 if (error is not null)
                 {
                     errorText.Text = error;
@@ -654,7 +661,7 @@ namespace ShutdownTimer.Pages
                 }
                 catch (Exception ex)
                 {
-                    errorText.Text = ex is ConfigSaveException ? ex.Message : "保存新密码失败：" + ex.Message;
+                    errorText.Text = ex is ConfigSaveException ? ex.Message : Loc.T("保存新密码失败：") + ex.Message;
                     errorText.Visibility = Visibility.Visible;
                     args.Cancel = true;
                     try { _service.Store.Load(); } catch { }
@@ -669,7 +676,7 @@ namespace ShutdownTimer.Pages
             if (saved)
             {
                 _service.NotifyChanged();
-                ShowActionMessage("访问密码已修改。没有单独密码的受保护文件夹从现在起使用新密码。");
+                ShowActionMessage(Loc.T("访问密码已修改。没有单独密码的受保护文件夹从现在起使用新密码。"));
             }
             else if (HasAccessPassword(_service))
             {
@@ -689,24 +696,24 @@ namespace ShutdownTimer.Pages
             if (path is null) return;
             bool changing = _service.Store.HasFolderPassword(path);
 
-            var newBox = new PasswordBox { PlaceholderText = "单独密码（4–128 个字符）", MaxWidth = 360, HorizontalAlignment = HorizontalAlignment.Left };
-            var confirmBox = new PasswordBox { PlaceholderText = "再次输入单独密码", MaxWidth = 360, HorizontalAlignment = HorizontalAlignment.Left };
-            var errorText = new TextBlock { Foreground = new SolidColorBrush(Color.FromArgb(255, 255, 107, 112)), TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
+            var newBox = new PasswordBox { PlaceholderText = Loc.T("单独密码（4–128 个字符）"), MaxWidth = 360, HorizontalAlignment = HorizontalAlignment.Left };
+            var confirmBox = new PasswordBox { PlaceholderText = Loc.T("再次输入单独密码"), MaxWidth = 360, HorizontalAlignment = HorizontalAlignment.Left };
+            var errorText = new TextBlock { Foreground = ThemeBrush("SystemFillColorCriticalBrush"), TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
             var panel = new StackPanel { Spacing = 10 };
-            panel.Children.Add(new TextBlock { Text = "受保护文件夹：" + path, TextWrapping = TextWrapping.Wrap, Opacity = 0.8 });
-            panel.Children.Add(new TextBlock { Text = "单独密码", Opacity = 0.8 });
+            panel.Children.Add(new TextBlock { Text = Loc.T("受保护文件夹：") + path, TextWrapping = TextWrapping.Wrap, Opacity = 0.8 });
+            panel.Children.Add(new TextBlock { Text = Loc.T("单独密码"), Opacity = 0.8 });
             panel.Children.Add(newBox);
-            panel.Children.Add(new TextBlock { Text = "确认单独密码", Opacity = 0.8 });
+            panel.Children.Add(new TextBlock { Text = Loc.T("确认单独密码"), Opacity = 0.8 });
             panel.Children.Add(confirmBox);
             panel.Children.Add(errorText);
 
             var dialog = new ContentDialog
             {
                 XamlRoot = this.XamlRoot,
-                Title = changing ? "修改单独密码" : "设置单独密码",
+                Title = changing ? Loc.T("修改单独密码") : Loc.T("设置单独密码"),
                 Content = panel,
-                PrimaryButtonText = "保存单独密码",
-                CloseButtonText = "取消",
+                PrimaryButtonText = Loc.T("保存单独密码"),
+                CloseButtonText = Loc.T("取消"),
                 DefaultButton = ContentDialogButton.Primary
             };
 
@@ -715,7 +722,7 @@ namespace ShutdownTimer.Pages
             {
                 string? error = PasswordHasher.Validate(newBox.Password, "单独密码");
                 if (error is null && !string.Equals(newBox.Password, confirmBox.Password, StringComparison.Ordinal))
-                    error = "两次输入的单独密码不一致。";
+                    error = Loc.T("两次输入的单独密码不一致。");
                 if (error is not null)
                 {
                     errorText.Text = error;
@@ -732,7 +739,7 @@ namespace ShutdownTimer.Pages
                 }
                 catch (Exception ex)
                 {
-                    errorText.Text = ex is ConfigSaveException ? ex.Message : "保存单独密码失败：" + ex.Message;
+                    errorText.Text = ex is ConfigSaveException ? ex.Message : Loc.T("保存单独密码失败：") + ex.Message;
                     errorText.Visibility = Visibility.Visible;
                     args.Cancel = true;
                     try { _service.Store.Load(); } catch { }
@@ -747,7 +754,7 @@ namespace ShutdownTimer.Pages
             {
                 _service.NotifyChanged();
                 RefreshManage(path);
-                ShowActionMessage("已为所选文件夹设置单独密码。打开它时需要使用此单独密码。");
+                ShowActionMessage(Loc.T("已为所选文件夹设置单独密码。打开它时需要使用此单独密码。"));
             }
             else if (_service.Store.FolderCount != _folders.Count)
             {
@@ -769,10 +776,10 @@ namespace ShutdownTimer.Pages
             var dialog = new ContentDialog
             {
                 XamlRoot = this.XamlRoot,
-                Title = "清除单独密码？",
-                Content = $"将清除以下文件夹的单独密码：\n\n{path}\n\n清除后，打开此文件夹将改用全局访问密码。继续？",
-                PrimaryButtonText = "清除单独密码",
-                CloseButtonText = "取消",
+                Title = Loc.T("清除单独密码？"),
+                Content = string.Format(Loc.T("将清除以下文件夹的单独密码：\n\n{0}\n\n清除后，打开此文件夹将改用全局访问密码。继续？"), path),
+                PrimaryButtonText = Loc.T("清除单独密码"),
+                CloseButtonText = Loc.T("取消"),
                 DefaultButton = ContentDialogButton.Close
             };
             if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
@@ -782,13 +789,13 @@ namespace ShutdownTimer.Pages
                 _service.Store.ClearFolderPassword(path);
                 _service.SaveAndRefresh();
                 RefreshManage(path);
-                ShowActionMessage("已清除单独密码；该文件夹将使用全局访问密码。");
+                ShowActionMessage(Loc.T("已清除单独密码；该文件夹将使用全局访问密码。"));
             }
             catch (Exception ex)
             {
                 try { _service.Store.Load(); _service.NotifyChanged(); } catch { }
                 RefreshManage(path);
-                await ShowMessageAsync("保存失败", ex is ConfigSaveException ? ex.Message : ex.Message);
+                await ShowMessageAsync(Loc.T("保存失败"), ex is ConfigSaveException ? ex.Message : ex.Message);
             }
         }
 
@@ -804,7 +811,7 @@ namespace ShutdownTimer.Pages
                     XamlRoot = this.XamlRoot,
                     Title = title,
                     Content = content,
-                    CloseButtonText = "确定",
+                    CloseButtonText = Loc.T("确定"),
                     DefaultButton = ContentDialogButton.Close
                 };
                 await dialog.ShowAsync();

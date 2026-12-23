@@ -17,15 +17,16 @@
             <TextBlock Text="文件夹保护"
                        Style="{ThemeResource TitleTextBlockStyle}"
                        Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
-            <TextBlock Text="FolderGuard 已内置到 ShutdownTimer：密码遮罩、子文件夹分级保护、单独密码、EFS + ACL 增强保护与录屏检测。"
+            <TextBlock x:Name="SubtitleText"
+                       Text="FolderGuard 已内置到 ShutdownTimer：密码遮罩、子文件夹分级保护、单独密码、EFS + ACL 增强保护与录屏检测。"
                        Style="{ThemeResource CaptionTextBlockStyle}"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                       Margin="0,4,0,0"
+                       Margin="0,4,0,16"
                        TextWrapping="Wrap"/>
         </StackPanel>
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel Spacing="8" MaxWidth="960" HorizontalAlignment="Left">
+            <StackPanel Spacing="8">
 
                 <!-- 服务未能启动时的提示 -->
                 <Border x:Name="ServiceErrorCard"
@@ -61,10 +62,11 @@
                                      KeyDown="UnlockPasswordBox_KeyDown"/>
                         <TextBlock x:Name="UnlockErrorText"
                                    Text="密码错误，请重试。"
-                                   Foreground="#FFFF6B70"
+                                   Foreground="{ThemeResource SystemFillColorCriticalBrush}"
                                    Visibility="Collapsed"/>
                         <Button x:Name="UnlockButton"
                                 Content="验证并管理"
+                                Style="{StaticResource AccentButtonStyle}"
                                 Click="Unlock_Click"/>
                     </StackPanel>
                 </Border>
@@ -94,12 +96,13 @@
                                          HorizontalAlignment="Left"
                                          KeyDown="SetupConfirmPasswordBox_KeyDown"/>
                             <TextBlock x:Name="SetupPasswordError"
-                                       Foreground="#FFFF6B70"
+                                       Foreground="{ThemeResource SystemFillColorCriticalBrush}"
                                        TextWrapping="Wrap"
                                        Visibility="Collapsed"/>
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <Button x:Name="SetupSaveButton"
                                         Content="保存访问密码并继续"
+                                        Style="{StaticResource AccentButtonStyle}"
                                         Click="SetupSave_Click"/>
                                 <Button Content="清空"
                                         Click="SetupClear_Click"/>
@@ -120,7 +123,8 @@
                             <TextBlock Text="1. 设置并保存访问密码。"/>
                             <TextBlock Text="2. 在「受保护的文件夹」中选择一个目录；还可以添加已保护目录的子文件夹以获得分级保护。"/>
                             <TextBlock Text="3. 需要时选中文件夹，为其启用 EFS + ACL 增强保护或设置单独密码。"/>
-                            <TextBlock Text="FolderGuard 不再作为独立功能程序运行；设置会立即由 ShutdownTimer 内置的保护引擎生效。"
+                            <TextBlock x:Name="StandaloneNoteText"
+                                       Text="FolderGuard 不再作为独立功能程序运行；设置会立即由 ShutdownTimer 内置的保护引擎生效。"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                        TextWrapping="Wrap"/>
                         </StackPanel>
@@ -220,6 +224,7 @@
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                                     <Button x:Name="AddFolderButton"
                                             Content="添加文件夹"
+                                            Style="{StaticResource AccentButtonStyle}"
                                             Click="AddFolder_Click"/>
                                     <Button x:Name="RemoveFolderButton"
                                             Content="移除所选"
@@ -316,7 +321,8 @@
                                Margin="0,8,0,4"/>
                     <Border Style="{StaticResource SettingsCardBorderStyle}">
                         <StackPanel Spacing="6">
-                            <TextBlock Text="• 全屏密码遮罩由 ShutdownTimer 进程内的保护引擎提供；配置使用 AES-256-GCM 加密并保存多个冗余副本。"
+                            <TextBlock x:Name="EngineNoteText"
+                                       Text="• 全屏密码遮罩由 ShutdownTimer 进程内的保护引擎提供；配置使用 AES-256-GCM 加密并保存多个冗余副本。"
                                        TextWrapping="Wrap"/>
                             <TextBlock Text="• EFS + ACL 需 NTFS，并由 Windows 的 cipher / icacls 执行；请确保当前账户的 EFS 证书与密钥可用，丢失将无法恢复加密文件。"
                                        TextWrapping="Wrap"/>

@@ -18,7 +18,8 @@ public sealed partial class RecordingNoticeWindow : Window
     public RecordingNoticeWindow()
     {
         InitializeComponent();
-        Title = "MEIMAO-A FolderGuard 录制提示";
+        Title = $"{ShutdownTimer.Services.BuildInfo.AppName} · {ShutdownTimer.Services.Loc.T("录制提示")}";
+        ShutdownTimer.Services.Localizer.Apply(this.Content as FrameworkElement);
 
         try
         {
