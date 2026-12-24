@@ -686,6 +686,13 @@ namespace ShutdownTimer.Services
             Add("加速后的链接", "加速後的連結", "Accelerated link", "加速後のリンク", "가속된 링크");
             Add("确认下载", "確認下載", "Confirm download", "ダウンロードの確認", "다운로드 확인");
             Add("请输入加速网址。", "請輸入加速網址。", "Enter an acceleration URL.", "加速 URL を入力してください。", "가속 URL을 입력하세요.");
+            // ===== 增强保护必须启用 / 后台加密 =====
+            Add("必须启用", "必須啟用", "Required", "必須", "필수");
+            Add("正在后台加密：{0}…", "正在背景加密：{0}…", "Encrypting in the background: {0}…", "バックグラウンドで暗号化中：{0}…", "백그라운드에서 암호화 중: {0}…");
+            Add("已在后台启用增强保护（EFS + ACL）：{0}", "已在背景啟用增強保護（EFS + ACL）：{0}", "Enhanced protection enabled in the background (EFS + ACL): {0}", "バックグラウンドで強化保護を有効にしました（EFS + ACL）：{0}", "백그라운드에서 강화 보호가 사용되었습니다(EFS + ACL): {0}");
+            Add("已添加受保护文件夹：{0}。正在后台加密…", "已新增受保護資料夾：{0}。正在背景加密…", "Protected folder added: {0}. Encrypting in the background…", "保護フォルダーを追加しました：{0}。バックグラウンドで暗号化中…", "보호된 폴더 추가됨: {0}. 백그라운드에서 암호화 중…");
+            Add("正在后台加密：将使用 Windows EFS 加密文件内容并收紧 ACL（仅 NTFS）…", "正在背景加密：將使用 Windows EFS 加密檔案內容並收緊 ACL（僅 NTFS）…", "Encrypting in the background: file contents will be encrypted with Windows EFS and ACLs tightened (NTFS only)…", "バックグラウンドで暗号化中：Windows EFS でファイルの内容を暗号化し ACL を厳格化します（NTFS のみ）…", "백그라운드에서 암호화 중: Windows EFS로 파일 내용을 암호화하고 ACL을 강화합니다(NTFS 전용)…");
+            Add("3. 添加文件夹后会在后台自动加密并收紧 ACL（EFS + ACL 增强保护必须启用）；还可为其设置单独密码。", "3. 新增資料夾後會在背景自動加密並收緊 ACL（EFS + ACL 增強保護必須啟用）；還可為其設定個別密碼。", "3. After adding a folder it is automatically encrypted and its ACL tightened in the background (EFS + ACL enhanced protection is required); you can also set a folder-specific password.", "3. フォルダーを追加すると、バックグラウンドで自動的に暗号化され ACL が厳格化されます（EFS + ACL 強化保護は必須）。個別パスワードも設定できます。", "3. 폴더를 추가하면 백그라운드에서 자동으로 암호화되고 ACL이 강화됩니다(EFS + ACL 강화 보호는 필수). 폴더별 비밀번호도 설정할 수 있습니다.");
         }
 
         private static void Add(string zh, string tw, string en, string ja, string ko)

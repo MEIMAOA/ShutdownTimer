@@ -27,7 +27,8 @@ namespace ShutdownTimer.Pages
         private readonly List<string> _folders = new();
         private bool _unlocked;
         private bool _subscribed;
-        private bool _syncingEnhanced;
+        // 正在后台加密的文件夹（同一文件夹不重复启用；跨页面实例共享）
+        private static readonly HashSet<string> EnhancingFolders = new(StringComparer.OrdinalIgnoreCase);
         private bool _busy;
 
         public FolderProtectionPage()
@@ -144,6 +145,8 @@ namespace ShutdownTimer.Pages
             RebuildFolderTree(preferred);
             UpdateFolderUi();
             UpdateStatus();
+            // 增强保护为必选项：历史未加密的受保护文件夹也在后台自动补做
+            StartBackgroundEnhance(_folders);
         }
 
         private string? GetSelectedFolderPath() => FolderTree.SelectedNode?.Content as string;
@@ -202,20 +205,20 @@ namespace ShutdownTimer.Pages
             SelectedFolderCard.Visibility = Visibility.Visible;
             SelectedPathText.Text = path;
 
-            _syncingEnhanced = true;
-            try
+            bool enhanced = store.IsEnhanced(path);
+            if (enhanced)
             {
-                bool enhanced = store.IsEnhanced(path);
-                EnhancedToggle.IsEnabled = true;
-                EnhancedToggle.IsOn = enhanced;
-                EnhancedHint.Text = enhanced
-                    ? Loc.T("已启用：文件内容由 EFS 加密，ACL 仅允许当前用户、SYSTEM 与管理员；原密码遮罩仍然保留。")
-                    : Loc.T("未启用：启用后使用 Windows EFS 加密文件内容并收紧 ACL（仅 NTFS），其他用户与 PE 无法读取。");
+                EnhancedHint.Text = Loc.T("已启用：文件内容由 EFS 加密，ACL 仅允许当前用户、SYSTEM 与管理员；原密码遮罩仍然保留。");
             }
-            finally
+            else if (EnhancingFolders.Contains(path))
             {
-                _syncingEnhanced = false;
+                EnhancedHint.Text = Loc.T("正在后台加密：将使用 Windows EFS 加密文件内容并收紧 ACL（仅 NTFS）…");
             }
+            else
+            {
+                EnhancedHint.Text = Loc.T("未启用：启用后使用 Windows EFS 加密文件内容并收紧 ACL（仅 NTFS），其他用户与 PE 无法读取。");
+            }
+            EnhancedStateText.Text = Loc.T("必须启用");
 
             bool hasFolderPassword = store.HasFolderPassword(path);
             FolderPasswordStatusText.Text = hasFolderPassword
@@ -426,7 +429,7 @@ namespace ShutdownTimer.Pages
                 }
 
                 RefreshManage(canonical);
-                ShowActionMessage(string.Format(Loc.T("已添加受保护文件夹：{0}。设置已立即生效。"), canonical));
+                ShowActionMessage(string.Format(Loc.T("已添加受保护文件夹：{0}。正在后台加密…"), canonical));
             }
             catch (Exception ex)
             {
@@ -505,97 +508,61 @@ namespace ShutdownTimer.Pages
             }
         }
 
-        // ==================== EFS + ACL 增强保护 ====================
+        // ==================== EFS + ACL 增强保护（必须启用，后台加密）====================
 
-        private async void EnhancedToggle_Toggled(object sender, RoutedEventArgs e)
+        /// <summary>
+        /// 增强保护（EFS + ACL）为必选项：为尚未启用的受保护文件夹在后台自动加密。
+        /// 不阻塞界面；完成后更新配置并刷新列表，失败则给出提示。
+        /// </summary>
+        private void StartBackgroundEnhance(IEnumerable<string> candidates)
         {
-            if (_syncingEnhanced || _service is null || _busy) return;
-            string? path = GetSelectedFolderPath();
-            if (path is null)
+            if (_service is null) return;
+            var store = _service.Store;
+            foreach (string path in candidates.ToList())
             {
-                UpdateSelectedFolderDetails();
-                return;
-            }
+                string p = path;
+                if (string.IsNullOrWhiteSpace(p)) continue;
+                if (store.IsEnhanced(p)) continue;
+                if (!EnhancingFolders.Add(p)) continue;
 
-            bool target = EnhancedToggle.IsOn;
-            if (target == _service.Store.IsEnhanced(path))
-            {
-                UpdateSelectedFolderDetails();
-                return;
-            }
-
-            var dialog = new ContentDialog
-            {
-                XamlRoot = this.XamlRoot,
-                Title = target ? Loc.T("启用增强保护？") : Loc.T("解除增强保护？"),
-                Content = target
-                    ? string.Format(Loc.T("将对以下文件夹启用 EFS 加密并收紧 ACL：\n\n{0}\n\n• 其他 Windows 用户与 PE 无法读取文件内容；\n• 当前用户仍可在资源管理器访问（需要 FolderGuard 访问密码）；\n• 请确保当前账户的 EFS 证书/密钥可用，丢失将无法恢复文件。\n\n继续？"), path)
-                    : string.Format(Loc.T("将解密该文件夹并恢复默认 ACL：\n\n{0}\n\n文件内容将不再由 EFS 加密保护，仅保留密码遮罩。继续？"), path),
-                PrimaryButtonText = target ? Loc.T("启用") : Loc.T("解除"),
-                CloseButtonText = Loc.T("取消"),
-                DefaultButton = ContentDialogButton.Close
-            };
-            if (await dialog.ShowAsync() != ContentDialogResult.Primary)
-            {
-                UpdateSelectedFolderDetails();
-                return;
-            }
-
-            _busy = true;
-            EnhancedToggle.IsEnabled = false;
-            ShowActionMessage(target ? Loc.T("正在启用增强保护（EFS 加密 + ACL）…") : Loc.T("正在解除增强保护…"));
-            try
-            {
-                bool ok;
-                string error;
-                try
+                ShowActionMessage(string.Format(Loc.T("正在后台加密：{0}…"), p));
+                _ = Task.Run(() =>
                 {
-                    (ok, error) = await Task.Run(() =>
+                    bool ok;
+                    string error;
+                    try
                     {
-                        bool result;
-                        string err;
-                        if (target)
-                            result = FolderProtectionEnhancer.Enable(path, out err);
-                        else
-                            result = FolderProtectionEnhancer.Disable(path, out err);
-                        return (result, err);
+                        ok = FolderProtectionEnhancer.Enable(p, out error);
+                    }
+                    catch (Exception ex)
+                    {
+                        ok = false;
+                        error = ex.Message;
+                        FolderGuard.Core.Log.Error("后台启用增强保护失败", ex);
+                    }
+
+                    DispatcherQueue.TryEnqueue(() =>
+                    {
+                        EnhancingFolders.Remove(p);
+                        try
+                        {
+                            if (ok)
+                            {
+                                store.SetEnhanced(p, true);
+                                try { _service?.SaveAndRefresh(); } catch { }
+                                ShowActionMessage(string.Format(Loc.T("已在后台启用增强保护（EFS + ACL）：{0}"), p));
+                                RefreshManage(GetSelectedFolderPath());
+                            }
+                            else
+                            {
+                                ShowActionMessage(Loc.T("增强保护操作失败：") + error);
+                                UpdateSelectedFolderDetails();
+                                UpdateStatus();
+                            }
+                        }
+                        catch { }
                     });
-                }
-                catch (Exception ex)
-                {
-                    ok = false;
-                    error = ex.Message;
-                    FolderGuard.Core.Log.Error("切换增强保护失败", ex);
-                }
-
-                if (!ok)
-                {
-                    ShowActionMessage(Loc.T("增强保护操作失败：") + error);
-                    UpdateStatus();
-                    await ShowMessageAsync(Loc.T("操作失败"), error);
-                    return;
-                }
-
-                _service.Store.SetEnhanced(path, target);
-                try
-                {
-                    _service.SaveAndRefresh();
-                    RefreshManage(path);
-                    ShowActionMessage(target ? Loc.T("已启用增强保护（EFS + ACL）。") : Loc.T("已解除增强保护（已解密并恢复默认 ACL）。"));
-                }
-                catch (Exception ex)
-                {
-                    _service.Store.Load();
-                    _service.NotifyChanged();
-                    RefreshManage(path);
-                    await ShowMessageAsync(Loc.T("保存失败"), ex is ConfigSaveException ? ex.Message : ex.Message);
-                }
-            }
-            finally
-            {
-                _busy = false;
-                if (GetSelectedFolderPath() == path) UpdateSelectedFolderDetails();
-                UpdateStatus();
+                });
             }
         }
 

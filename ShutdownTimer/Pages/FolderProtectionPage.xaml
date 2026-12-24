@@ -122,7 +122,7 @@
                         <StackPanel Spacing="6">
                             <TextBlock Text="1. 设置并保存访问密码。"/>
                             <TextBlock Text="2. 在「受保护的文件夹」中选择一个目录；还可以添加已保护目录的子文件夹以获得分级保护。"/>
-                            <TextBlock Text="3. 需要时选中文件夹，为其启用 EFS + ACL 增强保护或设置单独密码。"/>
+                            <TextBlock Text="3. 添加文件夹后会在后台自动加密并收紧 ACL（EFS + ACL 增强保护必须启用）；还可为其设置单独密码。"/>
                             <TextBlock x:Name="StandaloneNoteText"
                                        Text="FolderGuard 不再作为独立功能程序运行；设置会立即由 ShutdownTimer 内置的保护引擎生效。"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -280,13 +280,12 @@
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                TextWrapping="Wrap"/>
                                 </StackPanel>
-                                <ToggleSwitch x:Name="EnhancedToggle"
-                                              Grid.Column="1"
-                                              VerticalAlignment="Center"
-                                              OnContent="已启用"
-                                              OffContent="未启用"
-                                              IsEnabled="False"
-                                              Toggled="EnhancedToggle_Toggled"/>
+                                <TextBlock x:Name="EnhancedStateText"
+                                           Grid.Column="1"
+                                           VerticalAlignment="Center"
+                                           Text="必须启用"
+                                           Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                           Foreground="{ThemeResource SystemFillColorSuccessBrush}"/>
                             </Grid>
 
                             <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}"/>
