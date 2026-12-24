@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
@@ -29,7 +29,7 @@ namespace ShutdownTimer.Updater
         public event Action<UpdateProgress>? ProgressChanged;
         public string? LastError { get; private set; }
 
-        public bool Run(string appDir, string zipPath, string exeName)
+        public bool Run(string appDir, string zipPath, string exeName, string launchArgs = "")
         {
             LastError = null;
             string? extractDir = null;
@@ -120,6 +120,7 @@ namespace ShutdownTimer.Updater
                     Process.Start(new ProcessStartInfo
                     {
                         FileName = newExePath,
+                        Arguments = launchArgs ?? "",
                         WorkingDirectory = appDir,
                         UseShellExecute = true
                     });

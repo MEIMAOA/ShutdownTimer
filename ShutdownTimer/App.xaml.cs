@@ -61,6 +61,10 @@ namespace ShutdownTimer
             {
                 _window = new MainWindow();
                 _window.Activate();
+
+                // 静默更新完成后：以最小化方式启动
+                if (cmdArgs.Any(a => a.Equals("--minimized", StringComparison.OrdinalIgnoreCase)))
+                    ((MainWindow)_window).StartMinimized();
             }
         }
     }

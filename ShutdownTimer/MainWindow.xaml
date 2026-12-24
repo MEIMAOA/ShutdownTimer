@@ -40,7 +40,7 @@
 
             <!-- ★ 左上角 16:9 大卡片 -->
             <NavigationView.PaneHeader>
-                <Grid Padding="16,14,16,14">
+                <Grid x:Name="PaneHeaderCard" Padding="16,14,16,14">
                     <Viewbox Stretch="Uniform"
                              HorizontalAlignment="Left"
                              MaxWidth="288">

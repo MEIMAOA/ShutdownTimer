@@ -659,6 +659,33 @@ namespace ShutdownTimer.Services
             Add("保护已加强：受保护文件夹的上级目录也会被保护", "保護已加強：受保護資料夾的上層目錄也會受到保護", "Protection strengthened: the parent folder of protected folders is also protected", "保護を強化しました：保護フォルダーの親ディレクトリも保護されます", "보호 강화됨: 보호된 폴더의 상위 폴더도 보호됩니다");
             Add("录制提示", "錄製提示", "Recording notice", "録画の通知", "녹화 알림");
             Add("录制进程：{0} · 保护已扩大到受保护文件夹的上级目录", "錄製處理程序：{0} · 保護已擴大到受保護資料夾的上層目錄", "Recording process: {0} · Protection expanded to the parent folder of protected folders", "録画プロセス：{0} · 保護範囲が保護フォルダーの親ディレクトリまで広がりました", "녹화 프로세스: {0} · 보호 범위가 보호 폴더의 상위 폴더까지 넓어졌습니다");
+            // ===== 更新（进度 / 静默更新 / 加速链接 / 用户卡片）=====
+            Add("静默更新", "靜默更新", "Silent update", "サイレント更新", "조용한 업데이트");
+            Add("后台下载并安装更新，完成后最小化启动", "背景下載並安裝更新，完成後最小化啟動", "Download and install updates in the background, then start minimized", "バックグラウンドで更新をダウンロード・インストールし、完了後は最小化して起動", "백그라운드에서 업데이트를 다운로드·설치하고 완료되면 최소화 상태로 시작");
+            Add("• 默认通过加速网址（gh-proxy.com）下载，失败会自动回退；仍失败时可手动输入加速链接", "• 預設透過加速網址（gh-proxy.com）下載，失敗會自動退回；仍失敗時可手動輸入加速連結", "• Downloads through the acceleration URL (gh-proxy.com) by default, falling back automatically; if it still fails, enter an acceleration link manually", "• 既定では加速 URL（gh-proxy.com）でダウンロードし、失敗時は自動的にフォールバックします。それでも失敗した場合は加速リンクを手動で入力できます", "• 기본적으로 가속 URL(gh-proxy.com)로 다운로드하며 실패하면 자동으로 대체합니다. 그래도 실패하면 가속 링크를 직접 입력할 수 있습니다");
+            Add("显示用户卡片", "顯示使用者卡片", "Show user card", "ユーザー カードを表示", "사용자 카드 표시");
+            Add("关闭后不在左侧导航栏顶部显示头像与用户名卡片", "關閉後不在左側導覽列頂部顯示頭像與使用者名稱卡片", "Hide the avatar and username card at the top of the left navigation pane", "オフにすると左側ナビゲーション上部のアバターとユーザー名のカードを非表示にします", "끄면 왼쪽 탐색 창 상단의 아바타와 사용자 이름 카드를 숨깁니다");
+            Add("启动时在后台自动下载并安装更新，完成后最小化启动", "啟動時在背景下載並自動安裝更新，完成後最小化啟動", "On startup, download and install updates in the background, then start minimized", "起動時にバックグラウンドで自動的に更新をダウンロード・インストールし、完了後は最小化して起動します", "시작 시 백그라운드에서 자동으로 업데이트를 다운로드·설치하고 완료되면 최소화 상태로 시작합니다");
+            Add("正在连接下载源…", "正在連接下載來源…", "Connecting to download source…", "ダウンロード元に接続中…", "다운로드 소스에 연결 중…");
+            Add("已取消下载。", "已取消下載。", "Download cancelled.", "ダウンロードをキャンセルしました。", "다운로드가 취소되었습니다.");
+            Add("正在校验…", "正在校驗…", "Verifying…", "検証中…", "확인 중…");
+            Add("校验失败，更新包可能已损坏。", "校驗失敗，更新包可能已損壞。", "Verification failed — the update package may be corrupted.", "検証に失敗しました。更新パッケージが破損している可能性があります。", "확인 실패 — 업데이트 패키지가 손상되었을 수 있습니다.");
+            Add("正在启动更新程序…", "正在啟動更新程式…", "Starting the updater…", "アップデーターを起動中…", "업데이터 시작 중…");
+            Add("无法启动更新程序：", "無法啟動更新程式：", "Cannot start the updater: ", "アップデーターを起動できません：", "업데이터를 시작할 수 없습니다: ");
+            Add("请查看日志：", "請查看記錄：", "See the log: ", "ログを確認してください：", "로그를 확인하세요: ");
+            Add("更新失败：", "更新失敗：", "Update failed: ", "更新に失敗しました：", "업데이트 실패: ");
+            Add("已下载", "已下載", "Downloaded", "ダウンロード済み", "다운로드됨");
+            Add("速度", "速度", "Speed", "速度", "속도");
+            Add("剩余", "剩餘", "ETA", "残り", "남은 시간");
+            Add("复制链接", "複製連結", "Copy link", "リンクをコピー", "링크 복사");
+            Add("已复制", "已複製", "Copied", "コピーしました", "복사됨");
+            Add("下载遇到问题：", "下載遇到問題：", "Download problem: ", "ダウンロードで問題が発生しました：", "다운로드 문제: ");
+            Add("下载遇到问题", "下載遇到問題", "Download problem", "ダウンロードで問題が発生しました", "다운로드 문제");
+            Add("GitHub 原链接", "GitHub 原始連結", "Original GitHub link", "GitHub の元のリンク", "GitHub 원본 링크");
+            Add("加速网址（可更换）", "加速網址（可更換）", "Acceleration URL (changeable)", "加速 URL（変更可能）", "가속 URL(변경 가능)");
+            Add("加速后的链接", "加速後的連結", "Accelerated link", "加速後のリンク", "가속된 링크");
+            Add("确认下载", "確認下載", "Confirm download", "ダウンロードの確認", "다운로드 확인");
+            Add("请输入加速网址。", "請輸入加速網址。", "Enter an acceleration URL.", "加速 URL を入力してください。", "가속 URL을 입력하세요.");
         }
 
         private static void Add(string zh, string tw, string en, string ja, string ko)

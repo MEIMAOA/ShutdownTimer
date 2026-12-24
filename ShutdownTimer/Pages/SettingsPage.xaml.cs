@@ -39,6 +39,8 @@ namespace ShutdownTimer.Pages
                 UpdatePreview(c.BackgroundImagePath);
 
                 if (TraySwitch != null) TraySwitch.IsOn = c.ShowInTray;
+                if (UserCardSwitch != null) UserCardSwitch.IsOn = c.ShowUserCard;
+                if (SilentUpdateSwitch != null) SilentUpdateSwitch.IsOn = c.SilentUpdate;
 
                 LoadDefaultPageBox(c.DefaultPage);
                 LoadLanguageBox(c.Language);
@@ -411,6 +413,34 @@ namespace ShutdownTimer.Pages
                 }
 
                 c.ShowInTray = TraySwitch.IsOn;
+                c.Save();
+            }
+            catch { }
+        }
+
+        // ==================== 用户卡片 / 静默更新 ====================
+
+        private void UserCardSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_isLoading) return;
+            try
+            {
+                var c = AppConfig.Load();
+                c.ShowUserCard = UserCardSwitch.IsOn;
+                c.Save();
+
+                global::ShutdownTimer.MainWindow.MainWindowInstance?.ApplyShowUserCard(UserCardSwitch.IsOn);
+            }
+            catch { }
+        }
+
+        private void SilentUpdateSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_isLoading) return;
+            try
+            {
+                var c = AppConfig.Load();
+                c.SilentUpdate = SilentUpdateSwitch.IsOn;
                 c.Save();
             }
             catch { }

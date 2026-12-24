@@ -80,6 +80,15 @@ namespace ShutdownTimer.Services
         /// <summary>更新渠道：Official（正式版）或 Education（教育分支版）。</summary>
         public string UpdateChannel { get; set; } = BuildInfo.DefaultChannel;
 
+        /// <summary>更新下载加速网址前缀（与 GitHub 原链接直接拼接），默认 https://gh-proxy.com/，用户可更换。</summary>
+        public string UpdateAccelPrefix { get; set; } = "https://gh-proxy.com/";
+
+        /// <summary>静默更新：后台自动下载并安装更新，完成后最小化启动。</summary>
+        public bool SilentUpdate { get; set; } = false;
+
+        /// <summary>是否在左侧导航栏顶部显示用户信息卡片（图一 16:9 卡片）。</summary>
+        public bool ShowUserCard { get; set; } = true;
+
         /// <summary>教育分支版：软件管控规则（每个软件的限时/时间段）。</summary>
         public List<ManagedApp> ManagedApps { get; set; } = new();
 

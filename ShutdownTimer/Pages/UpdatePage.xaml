@@ -96,12 +96,41 @@
                                  Visibility="Collapsed"
                                  HorizontalAlignment="Stretch"/>
 
+                    <TextBlock x:Name="DownloadInfoText"
+                               Text=""
+                               Style="{ThemeResource CaptionTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Visibility="Collapsed"
+                               TextWrapping="Wrap"/>
+
                     <Button x:Name="InstallButton"
                             Content="下载并安装更新"
                             HorizontalAlignment="Left"
                             Visibility="Collapsed"
                             Style="{StaticResource AccentButtonStyle}"
                             Click="InstallUpdate_Click"/>
+
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="静默更新"
+                                       Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                            <TextBlock Text="后台下载并安装更新，完成后最小化启动"
+                                       Style="{ThemeResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1"
+                                      x:Name="SilentUpdateSwitch"
+                                      MinWidth="0"
+                                      HorizontalAlignment="Right"
+                                      VerticalAlignment="Center"
+                                      Toggled="SilentUpdateSwitch_Toggled"/>
+                    </Grid>
 
                 </StackPanel>
             </Border>
@@ -124,6 +153,9 @@
                                TextWrapping="Wrap"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                     <TextBlock Text="• 如自动更新失败，可手动下载 zip 解压覆盖"
+                               TextWrapping="Wrap"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <TextBlock Text="• 默认通过加速网址（gh-proxy.com）下载，失败会自动回退；仍失败时可手动输入加速链接"
                                TextWrapping="Wrap"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                 </StackPanel>

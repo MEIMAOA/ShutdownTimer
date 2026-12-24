@@ -50,6 +50,15 @@ namespace ShutdownTimer.Services
         public bool IsChannelSwitch { get; set; }
     }
 
+    /// <summary>更新包下载进度：百分比、已下载/总大小与实时速度。</summary>
+    public class UpdateDownloadProgress
+    {
+        public double Percent { get; set; }
+        public long BytesReceived { get; set; }
+        public long TotalBytes { get; set; }
+        public double BytesPerSecond { get; set; }
+    }
+
     /// <summary>待展示的更新内容（更新完成后弹出）。</summary>
     public class PendingUpdateNotes
     {
@@ -274,32 +283,69 @@ namespace ShutdownTimer.Services
 
         // ==================== 下载 ====================
 
-        /// <summary>国内 GitHub 加速镜像前缀（第三方；仅加速下载，SHA256 仍会校验完整性）。</summary>
+        /// <summary>默认加速网址（gh-proxy.com）：与 GitHub 原链接直接拼接。</summary>
+        public const string DefaultAccelPrefix = "https://gh-proxy.com/";
+
+        /// <summary>备用国内 GitHub 加速镜像前缀（第三方；仅加速下载，SHA256 仍会校验完整性）。</summary>
         private static readonly string[] GitHubMirrors =
         {
             "https://ghfast.top",
             "https://ghproxy.net"
         };
 
-        /// <summary>按 GitHub 原始下载地址构建候选源（镜像优先，GitHub 兜底）。</summary>
-        private static string[] BuildDownloadCandidates(string githubUrl)
+        /// <summary>读取用户设置的加速网址（为空则用默认 https://gh-proxy.com/）。</summary>
+        public static string GetAccelPrefix()
         {
-            var list = new string[GitHubMirrors.Length + 1];
-            for (int i = 0; i < GitHubMirrors.Length; i++)
-                list[i] = GitHubMirrors[i].TrimEnd('/') + "/" + githubUrl;
-            list[list.Length - 1] = githubUrl;
-            return list;
+            try
+            {
+                string? p = AppConfig.Load().UpdateAccelPrefix;
+                if (!string.IsNullOrWhiteSpace(p)) return p.Trim();
+            }
+            catch { }
+            return DefaultAccelPrefix;
         }
 
-        public static async Task<string> DownloadUpdateAsync(
-            string downloadUrl,
-            long expectedSize,
-            IProgress<double>? progress,
-            CancellationToken ct = default)
+        /// <summary>保存用户设置的加速网址，下次下载默认使用。</summary>
+        public static void SaveAccelPrefix(string prefix)
         {
-            if (string.IsNullOrWhiteSpace(downloadUrl))
-                throw new ArgumentException("下载地址为空", nameof(downloadUrl));
+            try
+            {
+                var cfg = AppConfig.Load();
+                cfg.UpdateAccelPrefix = (prefix ?? "").Trim();
+                cfg.Save();
+            }
+            catch { }
+        }
 
+        /// <summary>把加速网址前缀与 GitHub 原链接拼成加速后的链接（前缀为空则返回原链接）。</summary>
+        public static string BuildAccelUrl(string? prefix, string? githubUrl)
+        {
+            if (string.IsNullOrWhiteSpace(githubUrl)) return "";
+            if (string.IsNullOrWhiteSpace(prefix)) return githubUrl!.Trim();
+            string p = prefix!.Trim();
+            if (!p.Contains("://")) p = "https://" + p;
+            if (!p.EndsWith("/")) p += "/";
+            return p + githubUrl.Trim();
+        }
+
+        /// <summary>按 GitHub 原始下载地址构建候选源：默认加速网址优先，备用镜像，GitHub 原链接兜底。</summary>
+        private static string[] BuildDownloadCandidates(string githubUrl)
+        {
+            var list = new System.Collections.Generic.List<string>();
+            string accel = BuildAccelUrl(GetAccelPrefix(), githubUrl);
+            if (!string.IsNullOrEmpty(accel) && !string.Equals(accel, githubUrl, StringComparison.OrdinalIgnoreCase))
+                list.Add(accel);
+            foreach (string mirror in GitHubMirrors)
+            {
+                string url = mirror.TrimEnd('/') + "/" + githubUrl;
+                if (!list.Contains(url)) list.Add(url);
+            }
+            list.Add(githubUrl);
+            return list.ToArray();
+        }
+
+        private static string CreateTempZipPath()
+        {
             string tempDir = Path.Combine(Path.GetTempPath(), "ShutdownTimerUpdate");
             Directory.CreateDirectory(tempDir);
 
@@ -312,9 +358,20 @@ namespace ShutdownTimer.Services
             }
             catch { }
 
-            string tempPath = Path.Combine(tempDir,
+            return Path.Combine(tempDir,
                 $"update_{DateTime.Now:yyyyMMddHHmmss}_{Guid.NewGuid().ToString("N").Substring(0, 6)}.zip");
+        }
 
+        public static async Task<string> DownloadUpdateAsync(
+            string downloadUrl,
+            long expectedSize,
+            IProgress<UpdateDownloadProgress>? progress,
+            CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(downloadUrl))
+                throw new ArgumentException("下载地址为空", nameof(downloadUrl));
+
+            string tempPath = CreateTempZipPath();
             var candidates = BuildDownloadCandidates(downloadUrl);
             Exception? lastEx = null;
 
@@ -334,7 +391,7 @@ namespace ShutdownTimer.Services
                 catch (Exception ex)
                 {
                     lastEx = ex;
-                    progress?.Report(0);
+                    ReportDownloadProgress(progress, 0, 0, expectedSize, 0);
                     try { if (File.Exists(tempPath)) File.Delete(tempPath); } catch { }
                 }
             }
@@ -343,12 +400,51 @@ namespace ShutdownTimer.Services
                 $"所有下载源均失败，最后错误：{lastEx?.Message ?? "未知"}", lastEx);
         }
 
-        /// <summary>从单个地址下载。连接/响应头阶段 20 秒超时，避免坏镜像卡住；校验文件大小。</summary>
+        /// <summary>直接用指定链接下载（“输入加速链接”对话框确认后的链接），不再走候选源。</summary>
+        public static async Task<string> DownloadFromUrlAsync(
+            string url,
+            long expectedSize,
+            IProgress<UpdateDownloadProgress>? progress,
+            CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(url))
+                throw new ArgumentException("下载地址为空", nameof(url));
+
+            string tempPath = CreateTempZipPath();
+            try
+            {
+                await DownloadOneAsync(url.Trim(), tempPath, expectedSize, progress, ct).ConfigureAwait(false);
+                return tempPath;
+            }
+            catch
+            {
+                try { if (File.Exists(tempPath)) File.Delete(tempPath); } catch { }
+                throw;
+            }
+        }
+
+        private static void ReportDownloadProgress(IProgress<UpdateDownloadProgress>? progress,
+            double percent, long received, long total, double bytesPerSecond)
+        {
+            try
+            {
+                progress?.Report(new UpdateDownloadProgress
+                {
+                    Percent = percent,
+                    BytesReceived = received,
+                    TotalBytes = total,
+                    BytesPerSecond = bytesPerSecond
+                });
+            }
+            catch { }
+        }
+
+        /// <summary>从单个地址下载。连接/响应头阶段 20 秒超时，避免坏镜像卡住；校验文件大小；报告进度与速度。</summary>
         private static async Task DownloadOneAsync(
             string url,
             string tempPath,
             long expectedSize,
-            IProgress<double>? progress,
+            IProgress<UpdateDownloadProgress>? progress,
             CancellationToken ct)
         {
             using var headersCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -364,6 +460,9 @@ namespace ShutdownTimer.Services
                 throw new InvalidOperationException(
                     $"下载大小不符（期望 {expectedSize}，实际 {totalBytes}）");
 
+            long reportTotal = totalBytes > 0 ? totalBytes : expectedSize;
+            ReportDownloadProgress(progress, 0, 0, reportTotal, 0);
+
             using (var contentStream = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false))
             using (var fileStream = new FileStream(tempPath, FileMode.Create,
                 FileAccess.Write, FileShare.None, 81920, useAsync: true))
@@ -371,6 +470,10 @@ namespace ShutdownTimer.Services
                 byte[] buffer = new byte[81920];
                 long totalRead = 0L;
                 int bytesRead;
+                var sw = Stopwatch.StartNew();
+                double lastReportAt = 0;
+                long lastReportBytes = 0;
+                double smoothedSpeed = 0;
 
                 while ((bytesRead = await contentStream.ReadAsync(buffer, 0, buffer.Length, ct)
                     .ConfigureAwait(false)) > 0)
@@ -378,17 +481,25 @@ namespace ShutdownTimer.Services
                     await fileStream.WriteAsync(buffer, 0, bytesRead, ct).ConfigureAwait(false);
                     totalRead += bytesRead;
 
-                    if (totalBytes > 0 && progress != null)
+                    double now = sw.Elapsed.TotalSeconds;
+                    if (reportTotal > 0 && progress != null && (now - lastReportAt >= 0.2 || totalRead >= reportTotal))
                     {
-                        double percent = (double)totalRead / totalBytes * 100.0;
-                        progress.Report(Math.Min(percent, 100.0));
+                        double dt = now - lastReportAt;
+                        double instant = dt > 0 ? (totalRead - lastReportBytes) / dt : 0;
+                        smoothedSpeed = smoothedSpeed <= 0 ? instant : smoothedSpeed * 0.6 + instant * 0.4;
+                        lastReportAt = now;
+                        lastReportBytes = totalRead;
+
+                        double percent = Math.Min((double)totalRead / reportTotal * 100.0, 100.0);
+                        ReportDownloadProgress(progress, percent, totalRead, reportTotal, smoothedSpeed);
                     }
                 }
 
                 await fileStream.FlushAsync(ct).ConfigureAwait(false);
-            }
 
-            progress?.Report(100.0);
+                if (reportTotal <= 0) reportTotal = totalRead;
+                ReportDownloadProgress(progress, 100.0, totalRead, reportTotal, smoothedSpeed);
+            }
         }
 
         // ==================== SHA256 校验 ====================
@@ -414,7 +525,8 @@ namespace ShutdownTimer.Services
 
         // ==================== 启动 Updater ====================
 
-        public static void LaunchUpdater(string zipPath, string version, string notes)
+        public static void LaunchUpdater(string zipPath, string version, string notes,
+            bool silent = false, bool startMinimized = false)
         {
             string logPath = Path.Combine(Path.GetTempPath(), "ShutdownTimer_Update.log");
             void Log(string msg)
@@ -532,7 +644,9 @@ namespace ShutdownTimer.Services
                 $"--accent \"{accentColor}\" " +
                 $"--version \"{version}\" " +
                 $"--app-name \"{BuildInfo.AppName}\" " +
-                (string.IsNullOrWhiteSpace(notesFile) ? "" : $"--notes-file \"{notesFile}\" ");
+                (string.IsNullOrWhiteSpace(notesFile) ? "" : $"--notes-file \"{notesFile}\" ") +
+                (silent ? "--silent " : "") +
+                (startMinimized ? "--start-minimized " : "");
 
             Log($"启动命令: {updaterTempPath} {arguments}");
 
@@ -562,6 +676,40 @@ namespace ShutdownTimer.Services
             }
 
             Log("LaunchUpdater 完成");
+        }
+
+        /// <summary>
+        /// 静默更新：后台下载、校验并启动无声更新程序；更新完成后新版本以最小化方式启动。
+        /// 返回 true 表示已启动更新程序（调用方应退出当前进程）。
+        /// </summary>
+        public static async Task<bool> RunSilentUpdateAsync(UpdateCheckResult update, CancellationToken ct = default)
+        {
+            try
+            {
+                if (update == null || string.IsNullOrWhiteSpace(update.DownloadUrl)) return false;
+
+                var progress = new Progress<UpdateDownloadProgress>(_ => { });
+                string zipPath = await DownloadUpdateAsync(update.DownloadUrl!, update.FileSize, progress, ct)
+                    .ConfigureAwait(false);
+
+                if (!string.IsNullOrEmpty(update.Sha256))
+                {
+                    bool ok = await Task.Run(() => VerifySha256(zipPath, update.Sha256)).ConfigureAwait(false);
+                    if (!ok)
+                    {
+                        try { File.Delete(zipPath); } catch { }
+                        return false;
+                    }
+                }
+
+                LaunchUpdater(zipPath, update.LatestVersion ?? "", update.ReleaseNotes ?? "",
+                    silent: true, startMinimized: true);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         /// <summary>从更新包中只提取 Updater/ 目录，用最新更新程序替换旧版本。</summary>

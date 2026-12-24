@@ -17,6 +17,9 @@ namespace ShutdownTimer.Updater
         private readonly string _appName;
         private UpdateEngine? _engine;
         private bool _completed;
+        private bool _silent;
+        private bool _startMinimized;
+        private bool _started;
         private double _trackWidth = 552;
 
         public MainWindow(string[] args)
@@ -43,7 +46,13 @@ namespace ShutdownTimer.Updater
             _notesFile = GetArg(args, "--notes-file") ?? "";
             _appName = GetArg(args, "--app-name") ?? "时序";
 
-            App.Log($"参数: appDir={_appDir}, zip={_zipPath}, exe={_exeName}, version={_version}");
+            foreach (string a in args ?? Array.Empty<string>())
+            {
+                if (a.Equals("--silent", StringComparison.OrdinalIgnoreCase)) _silent = true;
+                if (a.Equals("--start-minimized", StringComparison.OrdinalIgnoreCase)) _startMinimized = true;
+            }
+
+            App.Log($"参数: appDir={_appDir}, zip={_zipPath}, exe={_exeName}, version={_version}, silent={_silent}, startMinimized={_startMinimized}");
 
             // 顶部应用名
             TxtAppName.Text = _appName;
@@ -60,7 +69,16 @@ namespace ShutdownTimer.Updater
             if (string.IsNullOrWhiteSpace(TxtNotes.Text))
                 TxtNotes.Text = "暂无更新说明";
 
-            this.Activated += MainWindow_Activated;
+            if (_silent)
+            {
+                // 静默更新：不显示窗口，直接开始更新
+                try { this.AppWindow.Hide(); } catch { }
+                _ = RunUpdateAsync();
+            }
+            else
+            {
+                this.Activated += MainWindow_Activated;
+            }
         }
 
         private void MainWindow_Activated(object sender, WindowActivatedEventArgs e)
@@ -85,6 +103,8 @@ namespace ShutdownTimer.Updater
 
         private async Task RunUpdateAsync()
         {
+            if (_started) return;
+            _started = true;
             App.Log("RunUpdateAsync 触发");
 
             if (string.IsNullOrWhiteSpace(_appDir)) { ShowError("缺少参数: --app-dir"); return; }
@@ -109,7 +129,8 @@ namespace ShutdownTimer.Updater
 
             try
             {
-                success = await Task.Run(() => _engine.Run(_appDir, _zipPath, _exeName));
+                success = await Task.Run(() => _engine.Run(_appDir, _zipPath, _exeName,
+                    _startMinimized ? "--minimized" : ""));
                 error = _engine.LastError;
                 App.Log($"更新结果: success={success}, error={error}");
             }
@@ -128,6 +149,7 @@ namespace ShutdownTimer.Updater
             }
             else
             {
+                _started = false;
                 ShowError(error ?? "未知错误");
             }
         }

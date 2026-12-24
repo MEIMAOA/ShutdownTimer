@@ -20,6 +20,7 @@ namespace ShutdownTimer
         private TrayIcon? _trayIcon;
         private bool _hasAppliedInitialSize = false;
         private IntPtr _hwnd = IntPtr.Zero;
+        private readonly bool _startedMinimized;
 
         private string? _tutorialShowingTag;
         private bool _onboardingShowing = false;
@@ -30,7 +31,17 @@ namespace ShutdownTimer
             this.InitializeComponent();
             MainWindowInstance = this;
 
+            // 静默更新完成后由更新程序带 --minimized 启动本进程 → 最小化启动
+            foreach (string a in Environment.GetCommandLineArgs())
+            {
+                if (string.Equals(a, "--minimized", StringComparison.OrdinalIgnoreCase))
+                    _startedMinimized = true;
+            }
+
             var config = AppConfig.Load();
+
+            // 左侧导航顶部的用户信息卡片（图一）：可在设置中关闭显示
+            PaneHeaderCard.Visibility = config.ShowUserCard ? Visibility.Visible : Visibility.Collapsed;
 
             // 语言（必须在本地化之前设置）
             Loc.Set(config.Language);
@@ -125,8 +136,9 @@ namespace ShutdownTimer
                 _ = AutoCheckUpdateAsync();
             }
 
-            // 更新完成后弹出本次更新内容
-            DispatcherQueue.TryEnqueue(ShowPostUpdateNotesIfAny);
+            // 更新完成后弹出本次更新内容（静默更新后最小化启动时不弹出）
+            if (!_startedMinimized)
+                DispatcherQueue.TryEnqueue(ShowPostUpdateNotesIfAny);
 
             // 定制版：首次启动设置密码
             if (BuildInfo.IsCustom)
@@ -428,11 +440,27 @@ namespace ShutdownTimer
             {
                 await Task.Delay(3000);
 
+                // 静默更新后最小化启动：不再检查/弹窗
+                if (_startedMinimized) return;
+
                 var update = await UpdateService.CheckForUpdateAsync();
 
                 if (update == null) return;
                 if (!string.IsNullOrEmpty(update.ErrorMessage)) return;
                 if (!update.HasUpdate) return;
+
+                // 设置里开启了“静默更新”：后台下载并安装，完成后以最小化方式启动
+                if (AppConfig.Load().SilentUpdate)
+                {
+                    bool launched = await UpdateService.RunSilentUpdateAsync(update);
+                    if (launched)
+                    {
+                        try { LinkedGuard.MarkExited(); } catch { }
+                        Application.Current.Exit();
+                        return;
+                    }
+                    // 静默更新失败 → 回退到普通提示
+                }
 
                 var dialog = new ContentDialog
                 {
@@ -475,6 +503,7 @@ namespace ShutdownTimer
             try
             {
                 await Task.Delay(600);
+                if (_startedMinimized) return;
 
                 bool isMs = await MicrosoftAccountService.IsMicrosoftAccountAsync();
                 if (isMs) return;
@@ -723,6 +752,25 @@ namespace ShutdownTimer
         public void RestoreWindow()
         {
             try { this.AppWindow.Show(); this.Activate(); } catch { }
+        }
+
+        /// <summary>设置变更后立即应用：是否显示左侧导航顶部的用户信息卡片。</summary>
+        public void ApplyShowUserCard(bool show)
+        {
+            try { PaneHeaderCard.Visibility = show ? Visibility.Visible : Visibility.Collapsed; } catch { }
+        }
+
+        /// <summary>静默更新完成后，以最小化方式启动。</summary>
+        public void StartMinimized()
+        {
+            try
+            {
+                if (this.AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter presenter)
+                    presenter.Minimize();
+                else
+                    this.AppWindow.Hide();
+            }
+            catch { }
         }
 
         /// <summary>根据 tag 选中并导航到指定页；找不到则回退到主页。</summary>

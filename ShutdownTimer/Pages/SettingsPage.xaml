@@ -199,6 +199,30 @@
             </Border>
 
             <Border Style="{StaticResource SettingsCardBorderStyle}" Margin="0,4,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="显示用户卡片"
+                                   Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                        <TextBlock Text="关闭后不在左侧导航栏顶部显示头像与用户名卡片"
+                                   Style="{ThemeResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1"
+                                  x:Name="UserCardSwitch"
+                                  MinWidth="0"
+                                  HorizontalAlignment="Right"
+                                  VerticalAlignment="Center"
+                                  Toggled="UserCardSwitch_Toggled"/>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource SettingsCardBorderStyle}" Margin="0,4,0,0">
                 <StackPanel Spacing="12">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -335,6 +359,30 @@
                               HorizontalAlignment="Right"
                               VerticalAlignment="Center"
                               SelectionChanged="LanguageBox_SelectionChanged"/>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource SettingsCardBorderStyle}" Margin="0,4,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="静默更新"
+                                   Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                        <TextBlock Text="启动时在后台自动下载并安装更新，完成后最小化启动"
+                                   Style="{ThemeResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1"
+                                  x:Name="SilentUpdateSwitch"
+                                  MinWidth="0"
+                                  HorizontalAlignment="Right"
+                                  VerticalAlignment="Center"
+                                  Toggled="SilentUpdateSwitch_Toggled"/>
                 </Grid>
             </Border>
 

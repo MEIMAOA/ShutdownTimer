@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -48,8 +48,19 @@ namespace ShutdownTimer.Updater
                 _window = new MainWindow(_args);
                 ApplyTheme(_window, _args);
 
-                _window.Activate();
-                Log("MainWindow 已激活");
+                bool silent = false;
+                foreach (string a in _args ?? Array.Empty<string>())
+                    if (a.Equals("--silent", StringComparison.OrdinalIgnoreCase)) silent = true;
+
+                if (silent)
+                {
+                    Log("静默更新模式：不显示窗口");
+                }
+                else
+                {
+                    _window.Activate();
+                    Log("MainWindow 已激活");
+                }
             }
             catch (Exception ex)
             {
