@@ -30,6 +30,9 @@ public sealed class GuardConfig
 
     /// <summary>每个受保护文件夹可选的单独密码（键为规范化路径）。</summary>
     public Dictionary<string, FolderPasswordRecord> FolderPasswords { get; set; } = new();
+
+    /// <summary>密码派生密钥（保管箱 AES-256-GCM）使用的随机盐（Base64）。</summary>
+    public string? VaultSalt { get; set; }
 }
 
 /// <summary>单个文件夹的独立密码验证数据；为空时回退到全局访问密码。</summary>

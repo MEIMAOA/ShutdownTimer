@@ -180,6 +180,59 @@ internal static class FolderProtectionEnhancer
         }
     }
 
+    /// <summary>
+    /// A：硬锁定 —— 从 ACL 中移除当前用户（递归继承生效）。
+    /// 未解锁时任何程序（含资源管理器、命令行、其他程序的文件对话框）都无法读取或复制受保护文件夹。
+    /// </summary>
+    public static bool LockAccess(string folder, out string error)
+    {
+        error = string.Empty;
+        try
+        {
+            if (!Directory.Exists(folder)) { error = "文件夹不存在"; return false; }
+            string user = CurrentUser;
+            int rc = RunTool("icacls.exe", $"\"{folder}\" /remove:g \"{user}\" /Q");
+            if (rc != 0)
+            {
+                error = $"ACL 锁定失败（icacls 退出码 {rc}）";
+                Log.Warn(error);
+                return false;
+            }
+            return true;
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+            Log.Error("ACL 锁定失败", ex);
+            return false;
+        }
+    }
+
+    /// <summary>解除硬锁定：恢复当前用户对文件夹的完整访问（密码验证通过后调用）。</summary>
+    public static bool UnlockAccess(string folder, out string error)
+    {
+        error = string.Empty;
+        try
+        {
+            if (!Directory.Exists(folder)) { error = "文件夹不存在"; return false; }
+            string user = CurrentUser;
+            int rc = RunTool("icacls.exe", $"\"{folder}\" /grant:r \"{user}:(OI)(CI)F\" /Q");
+            if (rc != 0)
+            {
+                error = $"ACL 解锁失败（icacls 退出码 {rc}）";
+                Log.Warn(error);
+                return false;
+            }
+            return true;
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+            Log.Error("ACL 解锁失败", ex);
+            return false;
+        }
+    }
+
     private static bool HasEncryptedAttribute(string path)
     {
         try

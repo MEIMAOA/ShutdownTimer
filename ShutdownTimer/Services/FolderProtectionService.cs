@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using FolderGuard;
 using FolderGuard.Core;
 using Microsoft.UI.Dispatching;
@@ -26,6 +27,9 @@ namespace ShutdownTimer.Services
         private volatile bool _recordingActive;
         private IReadOnlyList<string> _recordingProcesses = Array.Empty<string>();
         private bool _disposed;
+        private volatile bool _accessUnlocked;
+        private volatile byte[]? _vaultKey;
+        private System.Threading.Timer? _autoRelockTimer;
 
         public static FolderProtectionService? Current
         {
@@ -94,18 +98,24 @@ namespace ShutdownTimer.Services
 
             _engine.Start();
 
-            // 启动时为已启用增强保护的目录重新应用 EFS + ACL（在后台线程执行，避免阻塞 UI）。
+            // 启动时为已启用增强保护的目录重新应用 EFS + ACL，并立即硬锁定（未解锁时移除当前用户访问）。
             List<string> enhanced = Store.Config.EnhancedFolders.ToList();
-            if (enhanced.Count > 0)
+            List<string> protectedFolders = Store.Config.ProtectedFolders.ToList();
+            if (protectedFolders.Count > 0)
             {
                 _ = System.Threading.Tasks.Task.Run(() =>
                 {
-                    foreach (string folder in enhanced)
+                    foreach (string folder in protectedFolders)
                     {
                         try
                         {
-                            if (!FolderProtectionEnhancer.Enable(folder, out string error) && !string.IsNullOrEmpty(error))
-                                Log.Warn($"启动时增强保护失败（{folder}）：{error}");
+                            if (enhanced.Any(x => string.Equals(x, folder, StringComparison.OrdinalIgnoreCase)))
+                            {
+                                if (!FolderProtectionEnhancer.Enable(folder, out string error) && !string.IsNullOrEmpty(error))
+                                    Log.Warn($"启动时增强保护失败（{folder}）：{error}");
+                            }
+                            if (!FolderProtectionEnhancer.LockAccess(folder, out string lockError) && !string.IsNullOrEmpty(lockError))
+                                Log.Warn($"启动时锁定访问失败（{folder}）：{lockError}");
                         }
                         catch (Exception ex)
                         {
@@ -187,6 +197,193 @@ namespace ShutdownTimer.Services
             if (_disposed) return;
             _engine.ForceRelock();
             StateChanged?.Invoke();
+        }
+
+        // ==================== A + B：硬锁定 + 密码派生密钥加密 ====================
+
+        public bool IsAccessUnlocked => _accessUnlocked;
+
+        private byte[] GetOrCreateVaultSalt()
+        {
+            byte[]? salt = null;
+            try
+            {
+                if (!string.IsNullOrEmpty(Store.Config.VaultSalt))
+                    salt = Convert.FromBase64String(Store.Config.VaultSalt);
+            }
+            catch { salt = null; }
+
+            if (salt is null || salt.Length != VaultCrypto.SaltSize)
+            {
+                salt = VaultCrypto.NewSalt();
+                Store.Config.VaultSalt = Convert.ToBase64String(salt);
+                try { Store.Save(); } catch { }
+            }
+            return salt;
+        }
+
+        public byte[] DeriveVaultKey(string password) => VaultCrypto.DeriveKey(password, GetOrCreateVaultSalt());
+
+        /// <summary>页面验证访问密码通过后调用：把密码派生密钥缓存在内存中（尚未解锁访问）。</summary>
+        public void SetSessionPassword(string password)
+        {
+            try { _vaultKey = DeriveVaultKey(password); } catch { }
+        }
+
+        /// <summary>用已缓存的密码派生密钥解密所有受保护文件夹并恢复 ACL（解锁访问）。</summary>
+        public async Task<(bool ok, string error)> UnlockAccessAsync()
+        {
+            byte[]? key = _vaultKey;
+            if (key == null) return (false, "尚未验证访问密码，请重新进入文件夹保护页面。");
+            if (_accessUnlocked) return (true, "");
+
+            var folders = Store.Config.ProtectedFolders.ToList();
+            var result = await Task.Run(() =>
+            {
+                foreach (string folder in folders)
+                {
+                    try
+                    {
+                        var d = VaultCrypto.DecryptFolder(folder, key);
+                        if (d.Failed > 0) return (false, d.LastError ?? "解密失败");
+                        if (!FolderProtectionEnhancer.UnlockAccess(folder, out string e)) return (false, e);
+                    }
+                    catch (Exception ex) { return (false, ex.Message); }
+                }
+                return (true, "");
+            });
+
+            if (!result.Item1) return result;
+
+            _accessUnlocked = true;
+            try { _engine.Stop(); } catch { }
+            StartAutoRelock();
+            StateChanged?.Invoke();
+            Log.Info("已用密码派生密钥解锁访问");
+            return result;
+        }
+
+        /// <summary>重新锁定：用密码派生密钥加密所有受保护文件夹，并移除当前用户的 ACL 访问。</summary>
+        public async Task<(bool ok, string error)> RelockAccessAsync()
+        {
+            if (!_accessUnlocked) return (true, "");
+            byte[]? key = _vaultKey;
+            if (key == null) return (false, "缺少密钥，无法加密。");
+
+            var folders = Store.Config.ProtectedFolders.ToList();
+            var result = await Task.Run(() =>
+            {
+                string firstError = "";
+                bool allOk = true;
+                foreach (string folder in folders)
+                {
+                    try
+                    {
+                        var r = VaultCrypto.EncryptFolder(folder, key);
+                        if (r.Failed > 0) { allOk = false; firstError = r.LastError ?? "加密失败"; }
+                        if (!FolderProtectionEnhancer.LockAccess(folder, out string e)) { allOk = false; firstError = e; }
+                    }
+                    catch (Exception ex) { allOk = false; firstError = ex.Message; }
+                }
+                return (allOk, firstError);
+            });
+
+            _accessUnlocked = false;
+            StopAutoRelock();
+            try { _engine.Start(); _engine.ForceRelock(); } catch { }
+            StateChanged?.Invoke();
+            Log.Info("已重新锁定访问：" + (result.Item1 ? "加密完成" : result.Item2));
+            return result;
+        }
+
+        /// <summary>
+        /// 新加入的受保护文件夹：在后台用密码派生密钥加密文件内容并移除当前用户 ACL。
+        /// 解锁期间跳过（保持明文可用，下次重新锁定时再加密）。
+        /// </summary>
+        public bool EncryptAndLockFolder(string folder, out string error)
+        {
+            error = "";
+            if (_accessUnlocked) return true;
+            byte[]? key = _vaultKey;
+            if (key == null) { error = "尚未验证访问密码，无法加密。"; return false; }
+            try
+            {
+                var r = VaultCrypto.EncryptFolder(folder, key);
+                if (r.Failed > 0) { error = r.LastError ?? "加密失败"; return false; }
+                if (!FolderProtectionEnhancer.LockAccess(folder, out string e)) { error = e; return false; }
+                return true;
+            }
+            catch (Exception ex) { error = ex.Message; return false; }
+        }
+
+        /// <summary>移除受保护文件夹前：用内存中的密钥解密（若已加密）。</summary>
+        public bool DecryptFolderWithSessionKey(string folder, out string error)
+        {
+            error = "";
+            byte[]? key = _vaultKey;
+            if (key == null) return true;
+            try
+            {
+                var r = VaultCrypto.DecryptFolder(folder, key);
+                if (r.Failed > 0) { error = r.LastError ?? "解密失败"; return false; }
+                return true;
+            }
+            catch (Exception ex) { error = ex.Message; return false; }
+        }
+
+        /// <summary>修改访问密码后：用新密码重新派生密钥并重加密（已加密时）。</summary>
+        public async Task<(bool ok, string error)> ReKeyVaultAsync(string newPassword)
+        {
+            try
+            {
+                byte[] newKey = DeriveVaultKey(newPassword);
+                byte[]? oldKey = _vaultKey;
+                if (oldKey == null || _accessUnlocked)
+                {
+                    _vaultKey = newKey;
+                    return (true, "");
+                }
+
+                var folders = Store.Config.ProtectedFolders.ToList();
+                var result = await Task.Run(() =>
+                {
+                    foreach (string folder in folders)
+                    {
+                        try
+                        {
+                            var d = VaultCrypto.DecryptFolder(folder, oldKey);
+                            if (d.Failed > 0) return (false, d.LastError ?? "解密失败");
+                            var e = VaultCrypto.EncryptFolder(folder, newKey);
+                            if (e.Failed > 0) return (false, e.LastError ?? "加密失败");
+                            FolderProtectionEnhancer.LockAccess(folder, out _);
+                        }
+                        catch (Exception ex) { return (false, ex.Message); }
+                    }
+                    return (true, "");
+                });
+                if (!result.Item1) return result;
+                _vaultKey = newKey;
+                return result;
+            }
+            catch (Exception ex) { return (false, ex.Message); }
+        }
+
+        private void StartAutoRelock()
+        {
+            StopAutoRelock();
+            _autoRelockTimer = new System.Threading.Timer(_ =>
+            {
+                _dispatcher.TryEnqueue(async () =>
+                {
+                    try { if (_accessUnlocked) await RelockAccessAsync(); } catch { }
+                });
+            }, null, TimeSpan.FromMinutes(10), Timeout.InfiniteTimeSpan);
+        }
+
+        private void StopAutoRelock()
+        {
+            try { _autoRelockTimer?.Dispose(); } catch { }
+            _autoRelockTimer = null;
         }
 
         public void Dispose()

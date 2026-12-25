@@ -136,9 +136,16 @@ namespace ShutdownTimer
                 _ = AutoCheckUpdateAsync();
             }
 
-            // 更新完成后弹出本次更新内容（静默更新后最小化启动时不弹出）
+            // 更新完成后弹出本次更新内容（静默更新后最小化启动时不弹出，但发 Windows 通知）
             if (!_startedMinimized)
+            {
                 DispatcherQueue.TryEnqueue(ShowPostUpdateNotesIfAny);
+            }
+            else
+            {
+                DispatcherQueue.TryEnqueue(() => NotificationService.Show(Loc.T("更新完成"),
+                    string.Format(Loc.T("已成功更新到 {0}。"), "v" + BuildInfo.GetDisplayVersion())));
+            }
 
             // 定制版：首次启动设置密码
             if (BuildInfo.IsCustom)
@@ -409,6 +416,8 @@ namespace ShutdownTimer
                 string cleanNotes = UpdateService.CleanReleaseNotes(notes.Notes);
                 string content = versionText + "\n\n" + Loc.T("更新内容：") + "\n" + cleanNotes;
 
+                NotificationService.Show(Loc.T("更新完成"), string.Format(Loc.T("已成功更新到 {0}。"), versionText));
+
                 var dialog = new ContentDialog
                 {
                     Title = Loc.T("更新完成"),
@@ -460,6 +469,7 @@ namespace ShutdownTimer
                         return;
                     }
                     // 静默更新失败 → 回退到普通提示
+                    NotificationService.Show(Loc.T("更新失败"), Loc.T("静默更新失败，已回退到手动更新提示。"));
                 }
 
                 var dialog = new ContentDialog
@@ -812,6 +822,7 @@ namespace ShutdownTimer
             "startup" => "启动项",
             "apps" => "应用",
             "folderprotection" => "文件夹保护",
+            "camera" => "摄像头",
             "sysstatus" => "系统状态",
             "cleanup" => "清理优化",
             "network" => "网络连接",
@@ -913,6 +924,7 @@ namespace ShutdownTimer
                 "startup" => typeof(StartupPage),
                 "apps" => typeof(AppsPage),
                 "folderprotection" => typeof(FolderProtectionPage),
+                "camera" => typeof(CameraPage),
                 "sysstatus" => typeof(SystemStatusPage),
                 "cleanup" => typeof(CleanupPage),
                 "network" => typeof(NetworkPage),

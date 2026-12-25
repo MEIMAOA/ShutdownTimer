@@ -145,6 +145,7 @@ namespace ShutdownTimer.Pages
             RebuildFolderTree(preferred);
             UpdateFolderUi();
             UpdateStatus();
+            UpdateVaultUi();
             // 增强保护为必选项：历史未加密的受保护文件夹也在后台自动补做
             StartBackgroundEnhance(_folders);
         }
@@ -357,6 +358,7 @@ namespace ShutdownTimer.Pages
             }
 
             _unlocked = true;
+            _service.SetSessionPassword(password);
             UnlockPasswordBox.Password = string.Empty;
             UnlockErrorText.Visibility = Visibility.Collapsed;
             RefreshAll();
@@ -371,6 +373,87 @@ namespace ShutdownTimer.Pages
             if (_service is null) return;
             _service.RelockAll();
             ShowActionMessage(Loc.T("已清除所有资源管理器窗口的临时解锁状态。再次打开受保护文件夹时需要重新输入密码。"));
+        }
+
+        // ==================== A + B：硬锁定 + 密码派生密钥加密 ====================
+
+        private void UpdateVaultUi()
+        {
+            if (_service is null) return;
+            try
+            {
+                bool unlocked = _service.IsAccessUnlocked;
+                VaultStateText.Text = unlocked ? Loc.T("已解锁") : Loc.T("已锁定");
+                VaultStateText.Foreground = ThemeBrush(unlocked
+                    ? "SystemFillColorSuccessBrush" : "SystemFillColorCautionBrush");
+                VaultStatusText.Text = unlocked
+                    ? Loc.T("已临时解锁：受保护文件夹已用密码派生密钥解密并恢复访问。用完请点击「加密并重新锁定」，或 10 分钟后自动重新加密。")
+                    : Loc.T("已硬锁定：未解锁时任何程序都无法读取或复制受保护文件夹；文件内容由密码派生密钥（PBKDF2 + AES-256-GCM）加密保存，解锁后临时解密。");
+                VaultUnlockButton.IsEnabled = !unlocked;
+                VaultRelockButton.IsEnabled = unlocked;
+            }
+            catch { }
+        }
+
+        private async void VaultUnlock_Click(object sender, RoutedEventArgs e)
+        {
+            if (_service is null || _busy) return;
+            _busy = true;
+            ShowActionMessage(Loc.T("正在用密码派生密钥解密并解锁访问…"));
+            try
+            {
+                var (ok, error) = await _service.UnlockAccessAsync();
+                if (ok)
+                {
+                    ShowActionMessage(Loc.T("已解锁访问。用完请点击「加密并重新锁定」。"));
+                }
+                else
+                {
+                    ShowActionMessage(Loc.T("解锁失败：") + error);
+                    await ShowMessageAsync(Loc.T("解锁失败"), error);
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowActionMessage(Loc.T("解锁失败：") + ex.Message);
+            }
+            finally
+            {
+                _busy = false;
+                UpdateVaultUi();
+            }
+        }
+
+        private async void VaultRelock_Click(object sender, RoutedEventArgs e)
+        {
+            if (_service is null || _busy) return;
+            _busy = true;
+            ShowActionMessage(Loc.T("正在加密并重新锁定…"));
+            try
+            {
+                var (ok, error) = await _service.RelockAccessAsync();
+                if (ok)
+                {
+                    ShowActionMessage(Loc.T("已加密并重新锁定。"));
+                    NotificationService.Show(Loc.T("加密完成"), Loc.T("已完成加密并重新锁定所有受保护文件夹。"));
+                }
+                else
+                {
+                    ShowActionMessage(Loc.T("加密失败：") + error);
+                    NotificationService.Show(Loc.T("加密失败"), error);
+                    await ShowMessageAsync(Loc.T("加密失败"), error);
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowActionMessage(Loc.T("加密失败：") + ex.Message);
+                NotificationService.Show(Loc.T("加密失败"), ex.Message);
+            }
+            finally
+            {
+                _busy = false;
+                UpdateVaultUi();
+            }
         }
 
         // ==================== 受保护文件夹 ====================
@@ -471,6 +554,10 @@ namespace ShutdownTimer.Pages
                     {
                         (ok, error) = await Task.Run(() =>
                         {
+                            // 硬锁定状态下先恢复当前用户 ACL，再用会话密钥解密，最后解除 EFS + ACL
+                            FolderProtectionEnhancer.UnlockAccess(selected, out _);
+                            if (!_service.DecryptFolderWithSessionKey(selected, out string vaultErr))
+                                return (false, vaultErr);
                             bool result = FolderProtectionEnhancer.Disable(selected, out string err);
                             return (result, err);
                         });
@@ -533,6 +620,16 @@ namespace ShutdownTimer.Pages
                     try
                     {
                         ok = FolderProtectionEnhancer.Enable(p, out error);
+                        if (ok)
+                        {
+                            // B：密码派生密钥加密文件内容 + 移除当前用户 ACL（硬锁定）
+                            var svc = _service;
+                            if (svc != null && !svc.EncryptAndLockFolder(p, out string vaultErr))
+                            {
+                                ok = false;
+                                error = vaultErr;
+                            }
+                        }
                     }
                     catch (Exception ex)
                     {
@@ -551,11 +648,13 @@ namespace ShutdownTimer.Pages
                                 store.SetEnhanced(p, true);
                                 try { _service?.SaveAndRefresh(); } catch { }
                                 ShowActionMessage(string.Format(Loc.T("已在后台启用增强保护（EFS + ACL）：{0}"), p));
+                                NotificationService.Show(Loc.T("加密完成"), string.Format(Loc.T("已完成加密并锁定：{0}"), p));
                                 RefreshManage(GetSelectedFolderPath());
                             }
                             else
                             {
                                 ShowActionMessage(Loc.T("增强保护操作失败：") + error);
+                                NotificationService.Show(Loc.T("加密失败"), error);
                                 UpdateSelectedFolderDetails();
                                 UpdateStatus();
                             }
@@ -636,6 +735,7 @@ namespace ShutdownTimer.Pages
             };
 
             await dialog.ShowAsync();
+            string newPasswordSnapshot = newBox.Password;
             oldBox.Password = string.Empty;
             newBox.Password = string.Empty;
             confirmBox.Password = string.Empty;
@@ -644,6 +744,21 @@ namespace ShutdownTimer.Pages
             {
                 _service.NotifyChanged();
                 ShowActionMessage(Loc.T("访问密码已修改。没有单独密码的受保护文件夹从现在起使用新密码。"));
+
+                // 密码派生密钥随密码变化：用新密码重新派生并重加密
+                try
+                {
+                    var (reOk, reErr) = await _service.ReKeyVaultAsync(newPasswordSnapshot);
+                    if (!reOk)
+                    {
+                        ShowActionMessage(Loc.T("访问密码已修改，但重新加密失败：") + reErr);
+                        NotificationService.Show(Loc.T("加密失败"), reErr);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    NotificationService.Show(Loc.T("加密失败"), ex.Message);
+                }
             }
             else if (HasAccessPassword(_service))
             {

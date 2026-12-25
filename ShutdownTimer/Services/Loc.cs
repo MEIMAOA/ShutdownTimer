@@ -717,6 +717,50 @@ namespace ShutdownTimer.Services
             Add("每周", "每週", "Every ", "毎週", "매주 ");
             Add("、", "、", ", ", "、", ", ");
             Add("定时任务", "定時任務", "Scheduled tasks", "スケジュール タスク", "예약 작업");
+            // ===== A+B 加密锁定 / 通知 / 摄像头 =====
+            Add("加密锁定访问", "加密鎖定存取", "Encrypted access lock", "暗号化アクセス ロック", "암호화 접근 잠금");
+            Add("已解锁", "已解鎖", "Unlocked", "ロック解除済み", "잠금 해제됨");
+            Add("已锁定", "已鎖定", "Locked", "ロック中", "잠김");
+            Add("解锁访问", "解鎖存取", "Unlock access", "アクセスを解除", "접근 잠금 해제");
+            Add("加密并重新锁定", "加密並重新鎖定", "Encrypt and lock again", "暗号化して再ロック", "암호화 후 다시 잠금");
+            Add("正在用密码派生密钥解密并解锁访问…", "正在以密碼派生金鑰解密並解鎖存取…", "Decrypting with the password-derived key and unlocking access…", "パスワードから派生したキーで復号し、アクセスを解除中…", "비밀번호 파생 키로 복호화하고 접근 잠금을 해제하는 중…");
+            Add("已解锁访问。用完请点击「加密并重新锁定」。", "已解鎖存取。用完請點擊「加密並重新鎖定」。", "Access unlocked. When done, click “Encrypt and lock again”.", "アクセスを解除しました。使い終わったら「暗号化して再ロック」をクリックしてください。", "접근 잠금이 해제되었습니다. 사용 후 '암호화 후 다시 잠금'을 클릭하세요.");
+            Add("解锁失败：", "解鎖失敗：", "Unlock failed: ", "解除に失敗しました：", "잠금 해제 실패: ");
+            Add("解锁失败", "解鎖失敗", "Unlock failed", "解除失敗", "잠금 해제 실패");
+            Add("正在加密并重新锁定…", "正在加密並重新鎖定…", "Encrypting and re-locking…", "暗号化して再ロック中…", "암호화 후 다시 잠그는 중…");
+            Add("已加密并重新锁定。", "已加密並重新鎖定。", "Encrypted and re-locked.", "暗号化して再ロックしました。", "암호화 후 다시 잠갔습니다.");
+            Add("加密完成", "加密完成", "Encryption complete", "暗号化完了", "암호화 완료");
+            Add("已完成加密并重新锁定所有受保护文件夹。", "已完成加密並重新鎖定所有受保護資料夾。", "All protected folders have been encrypted and re-locked.", "すべての保護フォルダーを暗号化して再ロックしました。", "모든 보호 폴더를 암호화하고 다시 잠갔습니다.");
+            Add("加密失败：", "加密失敗：", "Encryption failed: ", "暗号化に失敗しました：", "암호화 실패: ");
+            Add("加密失败", "加密失敗", "Encryption failed", "暗号化失敗", "암호화 실패");
+            Add("已完成加密并锁定：{0}", "已完成加密並鎖定：{0}", "Encrypted and locked: {0}", "暗号化してロックしました：{0}", "암호화 및 잠금 완료: {0}");
+            Add("访问密码已修改，但重新加密失败：", "存取密碼已修改，但重新加密失敗：", "Password changed, but re-encryption failed: ", "パスワードは変更されましたが、再暗号化に失敗しました：", "비밀번호는 변경되었지만 다시 암호화하지 못했습니다: ");
+            Add("尚未验证访问密码，无法加密。", "尚未驗證存取密碼，無法加密。", "Access password not verified; cannot encrypt.", "アクセス パスワードが未確認のため暗号化できません。", "접근 비밀번호가 확인되지 않아 암호화할 수 없습니다.");
+            Add("尚未验证访问密码，请重新进入文件夹保护页面。", "尚未驗證存取密碼，請重新進入資料夾保護頁面。", "Access password not verified. Please re-enter the folder protection page.", "アクセス パスワードが未確認です。フォルダー保護ページに再度入ってください。", "접근 비밀번호가 확인되지 않았습니다. 폴더 보호 페이지에 다시 들어가세요.");
+            Add("解密失败", "解密失敗", "Decryption failed", "復号失敗", "복호화 실패");
+            Add("缺少密钥，无法加密。", "缺少金鑰，無法加密。", "Missing key; cannot encrypt.", "キーがないため暗号化できません。", "키가 없어 암호화할 수 없습니다.");
+            Add("更新失败", "更新失敗", "Update failed", "更新失敗", "업데이트 실패");
+            Add("已成功更新到 {0}。", "已成功更新至 {0}。", "Successfully updated to {0}.", "{0} に正常に更新しました。", "{0}(으)로 성공적으로 업데이트했습니다.");
+            Add("静默更新失败，已回退到手动更新提示。", "靜默更新失敗，已退回手動更新提示。", "Silent update failed; falling back to the manual update prompt.", "サイレント更新に失敗したため、手動更新の案内に切り替えました。", "조용한 업데이트 실패 — 수동 업데이트 안내로 전환했습니다.");
+            Add("已临时解锁：受保护文件夹已用密码派生密钥解密并恢复访问。用完请点击「加密并重新锁定」，或 10 分钟后自动重新加密。", "已臨時解鎖：受保護資料夾已用密碼派生金鑰解密並恢復存取。用完請點擊「加密並重新鎖定」，或 10 分鐘後自動重新加密。", "Temporarily unlocked: protected folders have been decrypted with the password-derived key and access restored. When done, click “Encrypt and lock again”; otherwise they will be re-encrypted automatically after 10 minutes.", "一時的に解除中：保護フォルダーはパスワード派生キーで復号され、アクセスが復元されています。使い終わったら「暗号化して再ロック」をクリックするか、10 分後に自動で再暗号化されます。", "임시로 잠금 해제됨: 보호 폴더가 비밀번호 파생 키로 복호화되어 접근이 복원되었습니다. 사용 후 '암호화 후 다시 잠금'을 클릭하거나 10분 후 자동으로 다시 암호화됩니다.");
+            Add("已硬锁定：未解锁时任何程序都无法读取或复制受保护文件夹；文件内容由密码派生密钥（PBKDF2 + AES-256-GCM）加密保存，解锁后临时解密。", "已硬鎖定：未解鎖時任何程式都無法讀取或複製受保護資料夾；檔案內容由密碼派生金鑰（PBKDF2 + AES-256-GCM）加密保存，解鎖後臨時解密。", "Hard-locked: while locked no program can read or copy protected folders; file contents are encrypted with a password-derived key (PBKDF2 + AES-256-GCM) and decrypted temporarily after unlocking.", "ハード ロック中：ロック中はどのプログラムも保護フォルダーを読み取り・コピーできません。ファイルの内容はパスワード派生キー（PBKDF2 + AES-256-GCM）で暗号化して保存され、解除後に一時的に復号されます。", "강제 잠금 상태: 잠금 중에는 어떤 프로그램도 보호 폴더를 읽거나 복사할 수 없습니다. 파일 내용은 비밀번호 파생 키(PBKDF2 + AES-256-GCM)로 암호화되며 잠금 해제 후 임시로 복호화됩니다.");
+            Add("查看摄像头画面，可随时切换要查看的摄像头", "查看攝影機畫面，可隨時切換要查看的攝影機", "View camera feeds and switch between cameras at any time", "カメラの映像を表示し、いつでも表示するカメラを切り替えられます", "카메라 화면을 보고 언제든지 볼 카메라를 전환할 수 있습니다");
+            Add("选择摄像头", "選擇攝影機", "Select camera", "カメラを選択", "카메라 선택");
+            Add("刷新列表", "重新整理清單", "Refresh list", "一覧を更新", "목록 새로 고침");
+            Add("开始预览", "開始預覽", "Start preview", "プレビュー開始", "미리 보기 시작");
+            Add("停止预览", "停止預覽", "Stop preview", "プレビュー停止", "미리 보기 중지");
+            Add("正在查找摄像头…", "正在尋找攝影機…", "Looking for cameras…", "カメラを検索中…", "카메라를 찾는 중…");
+            Add("找到 {0} 个摄像头。", "找到 {0} 個攝影機。", "Found {0} camera(s).", "{0} 台のカメラが見つかりました。", "카메라 {0}개를 찾았습니다.");
+            Add("未找到摄像头设备。请检查摄像头是否连接、被禁用，以及 Windows 隐私设置是否允许访问摄像头。", "找不到攝影機裝置。請檢查攝影機是否已連接、被停用，以及 Windows 隱私權設定是否允許存取攝影機。", "No camera device found. Check whether the camera is connected or disabled, and whether Windows privacy settings allow camera access.", "カメラ デバイスが見つかりません。カメラが接続されているか、無効になっていないか、Windows のプライバシー設定でカメラへのアクセスが許可されているか確認してください。", "카메라 장치를 찾을 수 없습니다. 카메라가 연결되어 있는지, 비활성화되지 않았는지, Windows 개인 정보 설정에서 카메라 접근이 허용되어 있는지 확인하세요.");
+            Add("查找摄像头失败：", "尋找攝影機失敗：", "Failed to find cameras: ", "カメラの検索に失敗しました：", "카메라 검색 실패: ");
+            Add("预览已停止。", "預覽已停止。", "Preview stopped.", "プレビューを停止しました。", "미리 보기가 중지되었습니다.");
+            Add("请先选择一个摄像头。", "請先選擇一個攝影機。", "Select a camera first.", "先にカメラを選択してください。", "먼저 카메라를 선택하세요.");
+            Add("正在启动摄像头：{0}…", "正在啟動攝影機：{0}…", "Starting camera: {0}…", "カメラを起動中：{0}…", "카메라 시작 중: {0}…");
+            Add("正在预览：{0}", "正在預覽：{0}", "Previewing: {0}", "プレビュー中：{0}", "미리 보기: {0}");
+            Add("启动摄像头失败：", "啟動攝影機失敗：", "Failed to start camera: ", "カメラの起動に失敗しました：", "카메라 시작 실패: ");
+            Add("请检查 Windows 设置 → 隐私和安全性 → 摄像头，确认已允许桌面应用访问摄像头。", "請檢查 Windows 設定 → 隱私權與安全性 → 攝影機，確認已允許桌面應用程式存取攝影機。", "Check Windows Settings → Privacy & security → Camera and make sure desktop apps are allowed to access the camera.", "Windows の設定 → プライバシーとセキュリティ → カメラ で、デスクトップ アプリのカメラ アクセスが許可されているか確認してください。", "Windows 설정 → 개인 정보 및 보안 → 카메라에서 데스크톱 앱의 카메라 접근이 허용되어 있는지 확인하세요.");
+            Add("选择摄像头后点击「开始预览」", "選擇攝影機後點擊「開始預覽」", "Select a camera, then click “Start preview”", "カメラを選択して「プレビュー開始」をクリックしてください", "카메라를 선택한 다음 '미리 보기 시작'을 클릭하세요");
+            Add("如摄像头无法打开，请检查 Windows 设置 → 隐私和安全性 → 摄像头，确认已允许桌面应用访问摄像头。", "如攝影機無法開啟，請檢查 Windows 設定 → 隱私權與安全性 → 攝影機，確認已允許桌面應用程式存取攝影機。", "If the camera cannot be opened, check Windows Settings → Privacy & security → Camera and make sure desktop apps are allowed to access the camera.", "カメラを開けない場合は、Windows の設定 → プライバシーとセキュリティ → カメラ でデスクトップ アプリのアクセスが許可されているか確認してください。", "카메라를 열 수 없다면 Windows 설정 → 개인 정보 및 보안 → 카메라에서 데스크톱 앱 접근이 허용되어 있는지 확인하세요.");
         }
 
         private static void Add(string zh, string tw, string en, string ja, string ko)

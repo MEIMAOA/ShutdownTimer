@@ -50,6 +50,9 @@ namespace ShutdownTimer
             // FolderGuard 的保护引擎已内置：在主进程 UI 线程启动，守护子进程不重复启动。
             FolderProtectionService.Initialize();
 
+            // Windows 通知（Toast）
+            NotificationService.Initialize();
+
             // 主进程：教育分支版启动进程守护
             ProcessGuard.StartAsMain();
 

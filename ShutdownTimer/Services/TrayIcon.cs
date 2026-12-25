@@ -16,11 +16,17 @@ namespace ShutdownTimer.Services
         private const int WM_LBUTTONUP = 0x0202;
         private const int WM_RBUTTONUP = 0x0205;
         private const int NIM_ADD = 0x00000000;
+        private const int NIM_MODIFY = 0x00000001;
         private const int NIM_DELETE = 0x00000002;
         private const int NIF_MESSAGE = 0x00000001;
         private const int NIF_ICON = 0x00000002;
         private const int NIF_TIP = 0x00000004;
+        private const int NIF_INFO = 0x00000010;
+        private const int NIIF_INFO = 0x00000001;
         private const int TRAY_ID = 1;
+
+        /// <summary>当前活动托盘图标（用于通知回退气泡）。</summary>
+        public static TrayIcon? Current { get; private set; }
 
         private const uint MF_STRING = 0x00000000;
         private const uint MF_SEPARATOR = 0x00000800;
@@ -43,6 +49,16 @@ namespace ShutdownTimer.Services
             public IntPtr hIcon;
             [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
             public string szTip;
+            public int dwState;
+            public int dwStateMask;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)]
+            public string szInfo;
+            public int uTimeoutOrVersion;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)]
+            public string szInfoTitle;
+            public int dwInfoFlags;
+            public Guid guidItem;
+            public IntPtr hBalloonIcon;
         }
 
         [StructLayout(LayoutKind.Sequential)]
@@ -171,6 +187,7 @@ namespace ShutdownTimer.Services
                 szTip = tooltip
             };
             Shell_NotifyIcon(NIM_ADD, ref _data);
+            Current = this;
         }
 
         private void ThreadProc()
@@ -228,10 +245,37 @@ namespace ShutdownTimer.Services
             return DefWindowProc(hWnd, msg, wParam, lParam);
         }
 
+        /// <summary>显示托盘气泡通知（Windows 通知区域）。</summary>
+        public void ShowBalloon(string title, string message)
+        {
+            if (_disposed) return;
+            try
+            {
+                var d = _data;
+                d.uFlags = NIF_INFO;
+                d.szInfo = message ?? "";
+                d.szInfoTitle = title ?? "";
+                d.uTimeoutOrVersion = 8000;
+                d.dwInfoFlags = NIIF_INFO;
+                Shell_NotifyIcon(NIM_MODIFY, ref d);
+            }
+            catch { }
+        }
+
+        /// <summary>用当前托盘图标显示气泡；没有托盘图标时返回 false。</summary>
+        public static bool TryShowBalloon(string title, string message)
+        {
+            var icon = Current;
+            if (icon is null) return false;
+            icon.ShowBalloon(title, message);
+            return true;
+        }
+
         public void Dispose()
         {
             if (_disposed) return;
             _disposed = true;
+            if (ReferenceEquals(Current, this)) Current = null;
 
             try
             {

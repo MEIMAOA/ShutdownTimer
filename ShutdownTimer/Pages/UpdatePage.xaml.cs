@@ -247,6 +247,7 @@ namespace ShutdownTimer.Pages
                     catch (Exception exManual)
                     {
                         StatusText.Text = Loc.T("更新失败：") + exManual.Message;
+                        NotificationService.Show(Loc.T("更新失败"), exManual.Message);
                         return;
                     }
                 }
@@ -260,6 +261,7 @@ namespace ShutdownTimer.Pages
                     {
                         try { File.Delete(zipPath!); } catch { }
                         StatusText.Text = Loc.T("校验失败，更新包可能已损坏。");
+                        NotificationService.Show(Loc.T("更新失败"), Loc.T("校验失败，更新包可能已损坏。"));
                         return;
                     }
                 }
@@ -286,6 +288,7 @@ namespace ShutdownTimer.Pages
                     StatusText.Text =
                         Loc.T("无法启动更新程序：") + "\n" + exLaunch.Message + "\n\n" +
                         Loc.T("请查看日志：") + "\n%TEMP%\\ShutdownTimer_Update.log";
+                    NotificationService.Show(Loc.T("更新失败"), Loc.T("无法启动更新程序：") + " " + exLaunch.Message);
                     return;
                 }
 
@@ -296,6 +299,7 @@ namespace ShutdownTimer.Pages
             catch (Exception ex)
             {
                 StatusText.Text = Loc.T("更新失败：") + ex.Message;
+                NotificationService.Show(Loc.T("更新失败"), ex.Message);
             }
             finally
             {
