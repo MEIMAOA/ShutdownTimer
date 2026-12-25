@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 
@@ -19,7 +19,7 @@ namespace ShutdownTimer.Services
             try
             {
                 _timer = _holder.DispatcherQueue.CreateTimer();
-                _timer.Interval = TimeSpan.FromSeconds(3);
+                _timer.Interval = TimeSpan.FromSeconds(1);
                 _timer.IsRepeating = true;
                 _timer.Tick += (s, e) =>
                 {

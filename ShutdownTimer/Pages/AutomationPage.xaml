@@ -14,49 +14,10 @@
             <TextBlock Text="让电脑按计划自动执行任务" Style="{ThemeResource CaptionTextBlockStyle}"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,4,0,16"/>
 
-            <TextBlock Text="定时重启" Style="{ThemeResource BodyStrongTextBlockStyle}"
+            <TextBlock Text="定时任务" Style="{ThemeResource BodyStrongTextBlockStyle}"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,0,0,4"/>
-            <Border Style="{StaticResource SettingsCardBorderStyle}">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
-                        <TextBlock Text="每天自动重启" Style="{ThemeResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
-                        <TextBlock Text="到达指定时间后自动重启电脑" Style="{ThemeResource CaptionTextBlockStyle}"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                    </StackPanel>
-                    <TimePicker Grid.Column="1" x:Name="RestartTime" Margin="8,0"
-                                VerticalAlignment="Center" ClockIdentifier="24HourClock"
-                                MinuteIncrement="1" SelectedTimeChanged="RestartTime_Changed"/>
-                    <ToggleSwitch Grid.Column="2" x:Name="RestartSwitch" MinWidth="0"
-                                  VerticalAlignment="Center" Toggled="RestartSwitch_Toggled"/>
-                </Grid>
-            </Border>
 
-            <TextBlock Text="定时休眠" Style="{ThemeResource BodyStrongTextBlockStyle}"
-                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,12,0,4"/>
-            <Border Style="{StaticResource SettingsCardBorderStyle}">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
-                        <TextBlock Text="每天自动休眠" Style="{ThemeResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
-                        <TextBlock Text="到达指定时间后自动进入休眠" Style="{ThemeResource CaptionTextBlockStyle}"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                    </StackPanel>
-                    <TimePicker Grid.Column="1" x:Name="HibernateTime" Margin="8,0"
-                                VerticalAlignment="Center" ClockIdentifier="24HourClock"
-                                MinuteIncrement="1" SelectedTimeChanged="HibernateTime_Changed"/>
-                    <ToggleSwitch Grid.Column="2" x:Name="HibernateSwitch" MinWidth="0"
-                                  VerticalAlignment="Center" Toggled="HibernateSwitch_Toggled"/>
-                </Grid>
-            </Border>
+            <VariableSizedWrapGrid x:Name="AutoCards" Orientation="Horizontal" ItemWidth="304" ItemHeight="200"/>
 
             <TextBlock Text="定时锁定" Style="{ThemeResource BodyStrongTextBlockStyle}"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,12,0,4"/>

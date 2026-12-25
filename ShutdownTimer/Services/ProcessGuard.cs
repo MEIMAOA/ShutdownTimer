@@ -24,11 +24,9 @@ namespace ShutdownTimer.Services
 
         // ==================== 主进程 ====================
 
-        /// <summary>主进程启动时调用（教育分支版才生效）。</summary>
+        /// <summary>主进程启动时调用：启动守护进程（所有版本均生效）。</summary>
         public static void StartAsMain()
         {
-            if (!BuildInfo.HasEduFeatures) return;
-
             try
             {
                 ClearGracefulFlag();
@@ -40,8 +38,6 @@ namespace ShutdownTimer.Services
         /// <summary>主进程周期调用：守护进程被结束后重新拉起它。</summary>
         public static void MainTick()
         {
-            if (!BuildInfo.HasEduFeatures) return;
-
             try
             {
                 if (!IsGuardianRunning())
@@ -55,7 +51,6 @@ namespace ShutdownTimer.Services
         /// <summary>守护进程启动时调用。</summary>
         public static void StartAsGuardian()
         {
-            if (!BuildInfo.HasEduFeatures) return;
             IsGuardianMode = true;
         }
 
@@ -83,10 +78,7 @@ namespace ShutdownTimer.Services
         /// <summary>正常退出：标记为"正常退出"后退出（守护进程会随之退出，不再拉起）。</summary>
         public static void ExitGracefully()
         {
-            if (BuildInfo.HasEduFeatures)
-            {
-                try { SetGracefulFlag(); } catch { }
-            }
+            try { SetGracefulFlag(); } catch { }
             try { LinkedGuard.MarkExited(); } catch { }
             ExitApp();
         }

@@ -693,6 +693,30 @@ namespace ShutdownTimer.Services
             Add("已添加受保护文件夹：{0}。正在后台加密…", "已新增受保護資料夾：{0}。正在背景加密…", "Protected folder added: {0}. Encrypting in the background…", "保護フォルダーを追加しました：{0}。バックグラウンドで暗号化中…", "보호된 폴더 추가됨: {0}. 백그라운드에서 암호화 중…");
             Add("正在后台加密：将使用 Windows EFS 加密文件内容并收紧 ACL（仅 NTFS）…", "正在背景加密：將使用 Windows EFS 加密檔案內容並收緊 ACL（僅 NTFS）…", "Encrypting in the background: file contents will be encrypted with Windows EFS and ACLs tightened (NTFS only)…", "バックグラウンドで暗号化中：Windows EFS でファイルの内容を暗号化し ACL を厳格化します（NTFS のみ）…", "백그라운드에서 암호화 중: Windows EFS로 파일 내용을 암호화하고 ACL을 강화합니다(NTFS 전용)…");
             Add("3. 添加文件夹后会在后台自动加密并收紧 ACL（EFS + ACL 增强保护必须启用）；还可为其设置单独密码。", "3. 新增資料夾後會在背景自動加密並收緊 ACL（EFS + ACL 增強保護必須啟用）；還可為其設定個別密碼。", "3. After adding a folder it is automatically encrypted and its ACL tightened in the background (EFS + ACL enhanced protection is required); you can also set a folder-specific password.", "3. フォルダーを追加すると、バックグラウンドで自動的に暗号化され ACL が厳格化されます（EFS + ACL 強化保護は必須）。個別パスワードも設定できます。", "3. 폴더를 추가하면 백그라운드에서 자동으로 암호화되고 ACL이 강화됩니다(EFS + ACL 강화 보호는 필수). 폴더별 비밀번호도 설정할 수 있습니다.");
+            // ===== Windows 时钟风格定时 UI =====
+            Add("按设定的时间自动关闭电脑", "依設定的時間自動關閉電腦", "Automatically shut down your PC at the set time", "設定した時刻に自動で電源をオフにします", "설정한 시간에 자동으로 컴퓨터를 종료합니다");
+            Add("启用定时关机", "啟用定時關機", "Enable scheduled shutdown", "スケジュール終了を有効にする", "예약 종료 사용");
+            Add("关闭后下面所有定时都不会生效", "關閉後下方所有定時都不會生效", "When off, none of the timers below will take effect", "オフにすると、以下のすべてのスケジュールが無効になります", "끄면 아래의 모든 예약이 적용되지 않습니다");
+            Add("编辑", "編輯", "Edit", "編集", "편집");
+            Add("添加定时关机", "新增定時關機", "Add a shutdown time", "シャットダウン時刻を追加", "종료 시간 추가");
+            Add("编辑定时关机", "編輯定時關機", "Edit shutdown time", "シャットダウン時刻を編集", "종료 시간 편집");
+            Add("选择重复的星期（不选 = 每天）", "選擇重複的星期（不選 = 每天）", "Choose the days to repeat (none = every day)", "繰り返す曜日を選択（未選択 = 毎日）", "반복할 요일 선택(선택 안 함 = 매일)");
+            Add("还没有关机时间。点击下方「添加时间」创建第一个定时。", "還沒有關機時間。點擊下方「新增時間」建立第一個定時。", "No shutdown times yet. Click “Add time” below to create your first schedule.", "シャットダウン時刻がまだありません。下の「時間を追加」をクリックして最初のスケジュールを作成してください。", "종료 시간이 아직 없습니다. 아래의 '시간 추가'를 클릭하여 첫 예약을 만드세요.");
+            Add("已停用", "已停用", "Off", "オフ", "사용 안 함");
+            Add("启用此定时", "啟用此定時", "Enable this schedule", "このスケジュールを有効にする", "이 예약 사용");
+            Add("下次：", "下次：", "Next: ", "次回：", "다음: ");
+            Add("今天", "今天", "Today", "今日", "오늘");
+            Add("明天", "明天", "Tomorrow", "明日", "내일");
+            Add("一", "一", "Mon", "月", "월");
+            Add("二", "二", "Tue", "火", "화");
+            Add("三", "三", "Wed", "水", "수");
+            Add("四", "四", "Thu", "木", "목");
+            Add("五", "五", "Fri", "金", "금");
+            Add("六", "六", "Sat", "土", "토");
+            Add("日", "日", "Sun", "日", "일");
+            Add("每周", "每週", "Every ", "毎週", "매주 ");
+            Add("、", "、", ", ", "、", ", ");
+            Add("定时任务", "定時任務", "Scheduled tasks", "スケジュール タスク", "예약 작업");
         }
 
         private static void Add(string zh, string tw, string en, string ja, string ko)

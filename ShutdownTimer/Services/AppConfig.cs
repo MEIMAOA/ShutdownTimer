@@ -64,6 +64,12 @@ namespace ShutdownTimer.Services
         public int AutoHibernateHour { get; set; } = 1;
         public int AutoHibernateMinute { get; set; } = 0;
 
+        /// <summary>定时重启的星期（null 或空 = 每天）。</summary>
+        public List<int>? AutoRestartDays { get; set; }
+
+        /// <summary>定时休眠的星期（null 或空 = 每天）。</summary>
+        public List<int>? AutoHibernateDays { get; set; }
+
         // 引导与教程
         public bool OnboardingCompleted { get; set; } = false;
         public List<string> CompletedTutorials { get; set; } = new();
