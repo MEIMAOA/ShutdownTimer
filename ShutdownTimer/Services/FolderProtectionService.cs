@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -98,8 +99,8 @@ namespace ShutdownTimer.Services
 
             _engine.Start();
 
-            // 启动时为已启用增强保护的目录重新应用 EFS + ACL，并立即硬锁定（未解锁时移除当前用户访问）。
-            List<string> enhanced = Store.Config.EnhancedFolders.ToList();
+            // 启动即硬锁定（移除当前用户 ACL）。EFS + ACL 状态是持久的；
+            // 已锁定的文件夹不能再调用 Enable（icacls 会因为 ACL 已移除而失败/卡住）。
             List<string> protectedFolders = Store.Config.ProtectedFolders.ToList();
             if (protectedFolders.Count > 0)
             {
@@ -109,17 +110,13 @@ namespace ShutdownTimer.Services
                     {
                         try
                         {
-                            if (enhanced.Any(x => string.Equals(x, folder, StringComparison.OrdinalIgnoreCase)))
-                            {
-                                if (!FolderProtectionEnhancer.Enable(folder, out string error) && !string.IsNullOrEmpty(error))
-                                    Log.Warn($"启动时增强保护失败（{folder}）：{error}");
-                            }
+                            if (!Directory.Exists(folder)) continue;
                             if (!FolderProtectionEnhancer.LockAccess(folder, out string lockError) && !string.IsNullOrEmpty(lockError))
                                 Log.Warn($"启动时锁定访问失败（{folder}）：{lockError}");
                         }
                         catch (Exception ex)
                         {
-                            Log.Warn($"启动时增强保护异常（{folder}）：{ex.Message}");
+                            Log.Warn($"启动时锁定访问异常（{folder}）：{ex.Message}");
                         }
                     }
                 });
@@ -237,13 +234,15 @@ namespace ShutdownTimer.Services
             if (key == null) return (false, "尚未验证访问密码，请重新进入文件夹保护页面。");
             if (_accessUnlocked) return (true, "");
 
-            var folders = Store.Config.ProtectedFolders.ToList();
+            // 按路径长度升序：先解锁父目录，子目录才可访问。
+            var folders = Store.Config.ProtectedFolders.OrderBy(x => x.Length).ToList();
             var result = await Task.Run(() =>
             {
                 foreach (string folder in folders)
                 {
                     try
                     {
+                        if (!Directory.Exists(folder)) continue;
                         var d = VaultCrypto.DecryptFolder(folder, key);
                         if (d.Failed > 0) return (false, d.LastError ?? "解密失败");
                         if (!FolderProtectionEnhancer.UnlockAccess(folder, out string e)) return (false, e);
@@ -270,7 +269,7 @@ namespace ShutdownTimer.Services
             byte[]? key = _vaultKey;
             if (key == null) return (false, "缺少密钥，无法加密。");
 
-            var folders = Store.Config.ProtectedFolders.ToList();
+            var folders = Store.Config.ProtectedFolders.OrderBy(x => x.Length).ToList();
             var result = await Task.Run(() =>
             {
                 string firstError = "";
@@ -279,6 +278,7 @@ namespace ShutdownTimer.Services
                 {
                     try
                     {
+                        if (!Directory.Exists(folder)) continue;
                         var r = VaultCrypto.EncryptFolder(folder, key);
                         if (r.Failed > 0) { allOk = false; firstError = r.LastError ?? "加密失败"; }
                         if (!FolderProtectionEnhancer.LockAccess(folder, out string e)) { allOk = false; firstError = e; }
@@ -344,13 +344,14 @@ namespace ShutdownTimer.Services
                     return (true, "");
                 }
 
-                var folders = Store.Config.ProtectedFolders.ToList();
+                var folders = Store.Config.ProtectedFolders.OrderBy(x => x.Length).ToList();
                 var result = await Task.Run(() =>
                 {
                     foreach (string folder in folders)
                     {
                         try
                         {
+                            if (!Directory.Exists(folder)) continue;
                             var d = VaultCrypto.DecryptFolder(folder, oldKey);
                             if (d.Failed > 0) return (false, d.LastError ?? "解密失败");
                             var e = VaultCrypto.EncryptFolder(folder, newKey);

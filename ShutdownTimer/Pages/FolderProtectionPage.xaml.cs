@@ -333,7 +333,7 @@ namespace ShutdownTimer.Pages
 
         private void Unlock_Click(object sender, RoutedEventArgs e) => TryUnlock();
 
-        private void TryUnlock()
+        private async void TryUnlock()
         {
             if (_service is null) return;
             string password = UnlockPasswordBox.Password;
@@ -361,16 +361,52 @@ namespace ShutdownTimer.Pages
             _service.SetSessionPassword(password);
             UnlockPasswordBox.Password = string.Empty;
             UnlockErrorText.Visibility = Visibility.Collapsed;
+
+            // 验证通过后自动解锁访问（用密码派生密钥解密 + 恢复 ACL），否则受保护文件夹仍处于硬锁定状态，
+            // 页面里的添加子文件夹 / 增强保护等操作会因 ACL 被移除而失败。
+            bool unlockedOk = false;
+            string unlockError = "";
+            try
+            {
+                var r = await _service.UnlockAccessAsync();
+                unlockedOk = r.ok;
+                unlockError = r.error;
+            }
+            catch (Exception ex) { unlockError = ex.Message; }
+
             RefreshAll();
+
+            if (unlockedOk)
+                ShowActionMessage(Loc.T("已解锁访问。用完请点击「加密并重新锁定」。"));
+            else if (!string.IsNullOrEmpty(unlockError))
+                ShowActionMessage(Loc.T("解锁失败：") + unlockError);
+
+            UpdateVaultUi();
         }
 
         // ==================== 状态操作 ====================
 
         private void Refresh_Click(object sender, RoutedEventArgs e) => RefreshManage();
 
-        private void Relock_Click(object sender, RoutedEventArgs e)
+        private async void Relock_Click(object sender, RoutedEventArgs e)
         {
             if (_service is null) return;
+            if (_service.IsAccessUnlocked)
+            {
+                var (ok, error) = await _service.RelockAccessAsync();
+                if (ok)
+                {
+                    ShowActionMessage(Loc.T("已加密并重新锁定。"));
+                    NotificationService.Show(Loc.T("加密完成"), Loc.T("已完成加密并重新锁定所有受保护文件夹。"));
+                }
+                else
+                {
+                    ShowActionMessage(Loc.T("加密失败：") + error);
+                    NotificationService.Show(Loc.T("加密失败"), error);
+                }
+                UpdateVaultUi();
+                return;
+            }
             _service.RelockAll();
             ShowActionMessage(Loc.T("已清除所有资源管理器窗口的临时解锁状态。再次打开受保护文件夹时需要重新输入密码。"));
         }
@@ -619,6 +655,8 @@ namespace ShutdownTimer.Pages
                     string error;
                     try
                     {
+                        // 保险：如果该文件夹仍处于硬锁定（ACL 已被移除），先临时恢复当前用户访问再启用增强保护
+                        FolderProtectionEnhancer.UnlockAccess(p, out _);
                         ok = FolderProtectionEnhancer.Enable(p, out error);
                         if (ok)
                         {
