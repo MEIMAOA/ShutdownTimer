@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T08:23:49Z",
+  "updated_at": "2026-12-26T09:15:22Z",
   "repos": [
     {
       "full_name": "MEIMAOA/ShutdownTimer",
@@ -11,10 +11,10 @@
       "html_url": "https://github.com/MEIMAOA/ShutdownTimer",
       "owner_avatar_url": "https://avatars.githubusercontent.com/u/260392218?v=4",
       "updated_at": "2026-12-22T12:49:22Z",
-      "latest_release_tag": "v2.3.0.9",
-      "latest_release_name": "ShutdownTimer v2.3.0.9 · 修复 >2GB 大文件加密失败（分块流式 AES-GCM）",
-      "release_notes": "<!-- SHA256: 0944b8e5a8d5ef3e8754a57fa83ef01baa6ea376d2e38592a06186ac076cf474 -->\n\n## 本版变更（v2.3.0.9）\n\n### 修复：>2GB 大文件加密失败\n- 修复「增强保护操作失败：… The file is too long. This operation is currently limited to supporting files less than 2 gigabytes in size.」\n- VaultCrypto 改为 **1 MiB 分块流式 AES-256-GCM**（新格式 `STVLT002`）：不再一次性 ReadAllBytes 整个文件，支持超过 2GB 的大文件\n- 兼容解密之前已用旧格式（`STVLT001`）加密的文件\n- 已验证：2 GiB 大文件加密 / 解密往返成功，错误密钥解密失败，旧格式可解密\n\n## 安装\n\n下载并解压 `ShutdownTimer-v2.3.0.9-win-x64.zip` 到任意目录，运行 `ShutdownTimer.exe`。压缩包为 win-x64 自包含发布版，内含 `Updater\\\\ShutdownTimer.Updater.exe`。\n\n- 文件：`ShutdownTimer-v2.3.0.9-win-x64.zip`\n- SHA-256：`0944b8e5a8d5ef3e8754a57fa83ef01baa6ea376d2e38592a06186ac076cf474`\n",
-      "released_at": "2026-12-26T07:35:10Z"
+      "latest_release_tag": "v2.3.0.10",
+      "latest_release_name": "ShutdownTimer v2.3.0.10 · Markdown 更新说明 + MEIMAOA 仓库切换",
+      "release_notes": "<!-- SHA256: 0851d28ac843e59816016efe97cb8cb99ef533583342ca91b5d059bda998abb4 -->\n\n## 本版变更（v2.3.0.10）\n\n### 更新说明改为 Markdown 渲染\n- 「发现新版本」「更新完成」弹窗、检查更新页、**更新程序窗口**、主页资讯卡片：更新说明不再显示原始的 `##`、`**`、反引号等符号，而是按 Markdown 渲染（标题、列表、粗体、行内代码、代码块、链接）\n- 更新说明里的 `<!-- SHA256: ... -->` 隐藏注释不再出现\n\n### 仓库切换到 MEIMAOA\n- 检查更新 / 主页资讯 / 关于页 / 用户条款的项目地址全部改为 **MEIMAOA**（不再使用 MEIMAO-A）\n- 主页资讯改为显示 `MEIMAOA/ShutdownTimer`、`MEIMAOA/ShutdownTimer-Edu`、`MEIMAOA/ShutdownTimer-Custom` 及 MEIMAOA 的其他仓库\n- `news.json` 已按 MEIMAOA 仓库重新生成（含最新版本信息）\n- 从本版本开始只发布到 MEIMAOA 仓库\n\n## 安装\n\n下载并解压 `ShutdownTimer-v2.3.0.10-win-x64.zip` 到任意目录，运行 `ShutdownTimer.exe`。压缩包为 win-x64 自包含发布版，内含 `Updater\\\\ShutdownTimer.Updater.exe`。\n\n- 文件：`ShutdownTimer-v2.3.0.10-win-x64.zip`\n- SHA-256：`0851d28ac843e59816016efe97cb8cb99ef533583342ca91b5d059bda998abb4`\n",
+      "released_at": "2026-12-26T08:27:29Z"
     },
     {
       "full_name": "MEIMAOA/ShutdownTimer-Edu",
@@ -26,10 +26,10 @@
       "html_url": "https://github.com/MEIMAOA/ShutdownTimer-Edu",
       "owner_avatar_url": "https://avatars.githubusercontent.com/u/260392218?v=4",
       "updated_at": "2026-12-22T12:49:24Z",
-      "latest_release_tag": "v1.3.0.9-Edu",
-      "latest_release_name": "ShutdownTimer-Edu v1.3.0.9 · 修复 >2GB 大文件加密失败（分块流式 AES-GCM）",
-      "release_notes": "<!-- SHA256: 89accd627da5ba70ddd60df4db847a5152cc41d2ddfbb3ad4fc381139d56a61c -->\n\n## 本版变更（v1.3.0.9-Edu）\n\n### 修复：>2GB 大文件加密失败\n- 修复「增强保护操作失败：… The file is too long. This operation is currently limited to supporting files less than 2 gigabytes in size.」\n- VaultCrypto 改为 **1 MiB 分块流式 AES-256-GCM**（新格式 `STVLT002`）：不再一次性 ReadAllBytes 整个文件，支持超过 2GB 的大文件\n- 兼容解密之前已用旧格式（`STVLT001`）加密的文件\n- 已验证：2 GiB 大文件加密 / 解密往返成功，错误密钥解密失败，旧格式可解密\n\n## 安装\n\n下载并解压 `ShutdownTimer-Edu-v1.3.0.9-win-x64.zip` 到任意目录，运行 `ShutdownTimer.exe`。压缩包为 win-x64 自包含发布版，内含 `Updater\\\\ShutdownTimer.Updater.exe`。\n\n- 文件：`ShutdownTimer-Edu-v1.3.0.9-win-x64.zip`\n- SHA-256：`89accd627da5ba70ddd60df4db847a5152cc41d2ddfbb3ad4fc381139d56a61c`\n",
-      "released_at": "2026-12-26T07:43:19Z"
+      "latest_release_tag": "v1.3.0.10-Edu",
+      "latest_release_name": "ShutdownTimer-Edu v1.3.0.10 · Markdown 更新说明 + MEIMAOA 仓库切换",
+      "release_notes": "<!-- SHA256: 14083dc466ca6413814d92a703bcdb07af0c538be46137e0de973237e101bf52 -->\n\n## 本版变更（v1.3.0.10-Edu）\n\n### 更新说明改为 Markdown 渲染\n- 「发现新版本」「更新完成」弹窗、检查更新页、**更新程序窗口**、主页资讯卡片：更新说明不再显示原始的 `##`、`**`、反引号等符号，而是按 Markdown 渲染（标题、列表、粗体、行内代码、代码块、链接）\n- 更新说明里的 `<!-- SHA256: ... -->` 隐藏注释不再出现\n\n### 仓库切换到 MEIMAOA\n- 检查更新 / 主页资讯 / 关于页 / 用户条款的项目地址全部改为 **MEIMAOA**（不再使用 MEIMAO-A）\n- 主页资讯改为显示 `MEIMAOA/ShutdownTimer`、`MEIMAOA/ShutdownTimer-Edu`、`MEIMAOA/ShutdownTimer-Custom` 及 MEIMAOA 的其他仓库\n- `news.json` 已按 MEIMAOA 仓库重新生成（含最新版本信息）\n- 从本版本开始只发布到 MEIMAOA 仓库\n\n## 安装\n\n下载并解压 `ShutdownTimer-Edu-v1.3.0.10-win-x64.zip` 到任意目录，运行 `ShutdownTimer.exe`。压缩包为 win-x64 自包含发布版，内含 `Updater\\\\ShutdownTimer.Updater.exe`。\n\n- 文件：`ShutdownTimer-Edu-v1.3.0.10-win-x64.zip`\n- SHA-256：`14083dc466ca6413814d92a703bcdb07af0c538be46137e0de973237e101bf52`\n",
+      "released_at": "2026-12-26T08:33:12Z"
     },
     {
       "full_name": "MEIMAOA/ShutdownTimer-Custom",
@@ -41,10 +41,10 @@
       "html_url": "https://github.com/MEIMAOA/ShutdownTimer-Custom",
       "owner_avatar_url": "https://avatars.githubusercontent.com/u/260392218?v=4",
       "updated_at": "2026-12-22T12:49:25Z",
-      "latest_release_tag": "v1.3.0.9-Custom",
-      "latest_release_name": "ShutdownTimer-Custom v1.3.0.9 · 修复 >2GB 大文件加密失败（分块流式 AES-GCM）",
-      "release_notes": "<!-- SHA256: 3210e1bdf1eb41fd4aaa453a03e7bbf3792a31feb08cff220b170ff3df8009c5 -->\n\n## 本版变更（v1.3.0.9-Custom）\n\n### 修复：>2GB 大文件加密失败\n- 修复「增强保护操作失败：… The file is too long. This operation is currently limited to supporting files less than 2 gigabytes in size.」\n- VaultCrypto 改为 **1 MiB 分块流式 AES-256-GCM**（新格式 `STVLT002`）：不再一次性 ReadAllBytes 整个文件，支持超过 2GB 的大文件\n- 兼容解密之前已用旧格式（`STVLT001`）加密的文件\n- 已验证：2 GiB 大文件加密 / 解密往返成功，错误密钥解密失败，旧格式可解密\n\n## 安装\n\n下载并解压 `ShutdownTimer-Custom-v1.3.0.9-win-x64.zip` 到任意目录，运行 `ShutdownTimer.exe`。压缩包为 win-x64 自包含发布版，内含 `Updater\\\\ShutdownTimer.Updater.exe`。\n\n- 文件：`ShutdownTimer-Custom-v1.3.0.9-win-x64.zip`\n- SHA-256：`3210e1bdf1eb41fd4aaa453a03e7bbf3792a31feb08cff220b170ff3df8009c5`\n",
-      "released_at": "2026-12-26T08:06:32Z"
+      "latest_release_tag": "v1.3.0.10-Custom",
+      "latest_release_name": "ShutdownTimer-Custom v1.3.0.10 · Markdown 更新说明 + MEIMAOA 仓库切换",
+      "release_notes": "<!-- SHA256: 8717e0a2d0fb4cc615220d8ac780f9287ce2e26d9e47adb38cbadce09adbe959 -->\n\n## 本版变更（v1.3.0.10-Custom）\n\n### 更新说明改为 Markdown 渲染\n- 「发现新版本」「更新完成」弹窗、检查更新页、**更新程序窗口**、主页资讯卡片：更新说明不再显示原始的 `##`、`**`、反引号等符号，而是按 Markdown 渲染（标题、列表、粗体、行内代码、代码块、链接）\n- 更新说明里的 `<!-- SHA256: ... -->` 隐藏注释不再出现\n\n### 仓库切换到 MEIMAOA\n- 检查更新 / 主页资讯 / 关于页 / 用户条款的项目地址全部改为 **MEIMAOA**（不再使用 MEIMAO-A）\n- 主页资讯改为显示 `MEIMAOA/ShutdownTimer`、`MEIMAOA/ShutdownTimer-Edu`、`MEIMAOA/ShutdownTimer-Custom` 及 MEIMAOA 的其他仓库\n- `news.json` 已按 MEIMAOA 仓库重新生成（含最新版本信息）\n- 从本版本开始只发布到 MEIMAOA 仓库\n\n## 安装\n\n下载并解压 `ShutdownTimer-Custom-v1.3.0.10-win-x64.zip` 到任意目录，运行 `ShutdownTimer.exe`。压缩包为 win-x64 自包含发布版，内含 `Updater\\\\ShutdownTimer.Updater.exe`。\n\n- 文件：`ShutdownTimer-Custom-v1.3.0.10-win-x64.zip`\n- SHA-256：`8717e0a2d0fb4cc615220d8ac780f9287ce2e26d9e47adb38cbadce09adbe959`\n",
+      "released_at": "2026-12-26T08:59:22Z"
     },
     {
       "full_name": "MEIMAOA/SysKit",
