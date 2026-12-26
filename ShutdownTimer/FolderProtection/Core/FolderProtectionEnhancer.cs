@@ -189,7 +189,6 @@ internal static class FolderProtectionEnhancer
         error = string.Empty;
         try
         {
-            if (!Directory.Exists(folder)) { error = "文件夹不存在"; return false; }
             string user = CurrentUser;
             int rc = RunTool("icacls.exe", $"\"{folder}\" /remove:g \"{user}\" /Q");
             if (rc != 0)
@@ -214,7 +213,6 @@ internal static class FolderProtectionEnhancer
         error = string.Empty;
         try
         {
-            if (!Directory.Exists(folder)) { error = "文件夹不存在"; return false; }
             string user = CurrentUser;
             int rc = RunTool("icacls.exe", $"\"{folder}\" /grant:r \"{user}:(OI)(CI)F\" /Q");
             if (rc != 0)

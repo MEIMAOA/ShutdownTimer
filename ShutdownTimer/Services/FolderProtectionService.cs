@@ -242,10 +242,15 @@ namespace ShutdownTimer.Services
                 {
                     try
                     {
+                        // 先恢复 ACL（硬锁定的文件夹 Directory.Exists 会返回 false，不能据此跳过）
+                        if (!FolderProtectionEnhancer.UnlockAccess(folder, out string e))
+                        {
+                            if (!Directory.Exists(folder)) continue;   // 文件夹已不存在 → 跳过
+                            return (false, e);
+                        }
                         if (!Directory.Exists(folder)) continue;
                         var d = VaultCrypto.DecryptFolder(folder, key);
                         if (d.Failed > 0) return (false, d.LastError ?? "解密失败");
-                        if (!FolderProtectionEnhancer.UnlockAccess(folder, out string e)) return (false, e);
                     }
                     catch (Exception ex) { return (false, ex.Message); }
                 }
