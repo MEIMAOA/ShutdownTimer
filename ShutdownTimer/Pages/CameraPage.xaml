@@ -20,33 +20,44 @@
 
             <Border Style="{StaticResource SettingsCardBorderStyle}">
                 <StackPanel Spacing="10">
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0" Spacing="4">
-                            <TextBlock Text="选择摄像头"
-                                       Style="{ThemeResource BodyStrongTextBlockStyle}"
-                                       Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
-                            <ComboBox x:Name="CameraBox"
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="选择摄像头"
+                                   Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ComboBox Grid.Column="0"
+                                      x:Name="CameraBox"
                                       HorizontalAlignment="Stretch"
                                       MinWidth="320"
+                                      VerticalAlignment="Center"
                                       SelectionChanged="CameraBox_SelectionChanged"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                            <Button x:Name="RefreshCamerasButton"
-                                    Content="刷新列表"
-                                    Click="RefreshCameras_Click"/>
-                            <Button x:Name="StartCameraButton"
-                                    Content="开始预览"
-                                    Style="{StaticResource AccentButtonStyle}"
-                                    Click="StartCamera_Click"/>
-                            <Button x:Name="StopCameraButton"
-                                    Content="停止预览"
-                                    Click="StopCamera_Click"/>
-                        </StackPanel>
-                    </Grid>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <Button x:Name="RefreshCamerasButton"
+                                        Content="刷新列表"
+                                        MinWidth="88"
+                                        Height="32"
+                                        VerticalAlignment="Center"
+                                        Click="RefreshCameras_Click"/>
+                                <Button x:Name="StartCameraButton"
+                                        Content="开始预览"
+                                        MinWidth="88"
+                                        Height="32"
+                                        VerticalAlignment="Center"
+                                        Style="{StaticResource AccentButtonStyle}"
+                                        Click="StartCamera_Click"/>
+                                <Button x:Name="StopCameraButton"
+                                        Content="停止预览"
+                                        MinWidth="88"
+                                        Height="32"
+                                        VerticalAlignment="Center"
+                                        Click="StopCamera_Click"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
                     <TextBlock x:Name="CameraStatusText"
                                Style="{ThemeResource CaptionTextBlockStyle}"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"

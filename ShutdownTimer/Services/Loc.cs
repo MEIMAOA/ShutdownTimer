@@ -761,6 +761,15 @@ namespace ShutdownTimer.Services
             Add("请检查 Windows 设置 → 隐私和安全性 → 摄像头，确认已允许桌面应用访问摄像头。", "請檢查 Windows 設定 → 隱私權與安全性 → 攝影機，確認已允許桌面應用程式存取攝影機。", "Check Windows Settings → Privacy & security → Camera and make sure desktop apps are allowed to access the camera.", "Windows の設定 → プライバシーとセキュリティ → カメラ で、デスクトップ アプリのカメラ アクセスが許可されているか確認してください。", "Windows 설정 → 개인 정보 및 보안 → 카메라에서 데스크톱 앱의 카메라 접근이 허용되어 있는지 확인하세요.");
             Add("选择摄像头后点击「开始预览」", "選擇攝影機後點擊「開始預覽」", "Select a camera, then click “Start preview”", "カメラを選択して「プレビュー開始」をクリックしてください", "카메라를 선택한 다음 '미리 보기 시작'을 클릭하세요");
             Add("如摄像头无法打开，请检查 Windows 设置 → 隐私和安全性 → 摄像头，确认已允许桌面应用访问摄像头。", "如攝影機無法開啟，請檢查 Windows 設定 → 隱私權與安全性 → 攝影機，確認已允許桌面應用程式存取攝影機。", "If the camera cannot be opened, check Windows Settings → Privacy & security → Camera and make sure desktop apps are allowed to access the camera.", "カメラを開けない場合は、Windows の設定 → プライバシーとセキュリティ → カメラ でデスクトップ アプリのアクセスが許可されているか確認してください。", "카메라를 열 수 없다면 Windows 설정 → 개인 정보 및 보안 → 카메라에서 데스크톱 앱 접근이 허용되어 있는지 확인하세요.");
+            // ===== 静默更新定义 / ACL 修复 =====
+            Add("开机自启动后在后台检查更新，检测到新版本时自动在后台更新", "開機自啟動後在背景檢查更新，偵測到新版本時自動在背景更新", "After auto-start at boot, check for updates in the background and update automatically when a new version is found", "スタートアップ起動後にバックグラウンドで更新を確認し、新しいバージョンを検出したら自動的にバックグラウンドで更新します", "부팅 시 자동 시작 후 백그라운드에서 업데이트를 확인하고 새 버전이 감지되면 자동으로 백그라운드에서 업데이트합니다");
+            Add("无法修改文件夹权限", "無法修改資料夾權限", "Cannot modify folder permissions", "フォルダーのアクセス許可を変更できません", "폴더 권한을 변경할 수 없습니다");
+            Add("无法修改以下文件夹的访问权限（ACL），通常是因为该文件夹的所有者不是当前用户，需要管理员权限才能修复：\n\n{0}\n\n是否以管理员身份重置该文件夹的权限并重试？", "無法修改以下資料夾的存取權限（ACL），通常是因為該資料夾的擁有者不是目前使用者，需要系統管理員權限才能修復：\n\n{0}\n\n是否以系統管理員身分重設該資料夾的權限並重試？", "Cannot modify the access permissions (ACL) of the following folder. This usually happens when the folder is owned by another user, and administrator rights are required to fix it:\n\n{0}\n\nReset this folder's permissions as administrator and retry?", "次のフォルダーのアクセス許可（ACL）を変更できません。通常、フォルダーの所有者が現在のユーザーではないためで、修復には管理者権限が必要です：\n\n{0}\n\n管理者としてこのフォルダーのアクセス許可をリセットして再試行しますか？", "다음 폴더의 접근 권한(ACL)을 변경할 수 없습니다. 보통 폴더 소유자가 현재 사용자가 아니기 때문이며, 관리자 권한이 있어야 고칠 수 있습니다:\n\n{0}\n\n관리자 권한으로 이 폴더의 권한을 재설정하고 다시 시도하시겠습니까?");
+            Add("以管理员身份修复", "以系統管理員身分修復", "Repair as administrator", "管理者として修復", "관리자 권한으로 복구");
+            Add("正在以管理员身份重置权限…", "正在以系統管理員身分重設權限…", "Resetting permissions as administrator…", "管理者としてアクセス許可をリセット中…", "관리자 권한으로 권한을 재설정하는 중…");
+            Add("重置权限失败：", "重設權限失敗：", "Failed to reset permissions: ", "アクセス許可のリセットに失敗しました：", "권한 재설정 실패: ");
+            Add("重置权限失败", "重設權限失敗", "Failed to reset permissions", "アクセス許可のリセット失敗", "권한 재설정 실패");
+            Add("已重置权限，正在重新加密…", "已重設權限，正在重新加密…", "Permissions reset; re-encrypting…", "アクセス許可をリセットしました。再暗号化中…", "권한을 재설정했습니다. 다시 암호화하는 중…");
         }
 
         private static void Add(string zh, string tw, string en, string ja, string ko)

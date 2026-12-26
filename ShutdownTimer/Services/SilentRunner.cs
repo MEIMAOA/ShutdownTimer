@@ -39,6 +39,39 @@ namespace ShutdownTimer.Services
                 }
                 catch { }
             }
+
+            // 开机自启动（/silent）后：若开启了「静默更新」，在后台检查更新，检测到就后台更新
+            StartSilentUpdateCheck(_holderWindow.DispatcherQueue);
+        }
+
+        /// <summary>开机自启动后的后台更新检查：检测到新版本时在后台下载并静默安装。</summary>
+        private static void StartSilentUpdateCheck(DispatcherQueue dispatcher)
+        {
+            _ = System.Threading.Tasks.Task.Run(async () =>
+            {
+                try
+                {
+                    await System.Threading.Tasks.Task.Delay(TimeSpan.FromSeconds(20));
+                    if (!AppConfig.Load().SilentUpdate) return;
+
+                    var update = await UpdateService.CheckForUpdateAsync();
+                    if (update == null || !update.HasUpdate || !string.IsNullOrEmpty(update.ErrorMessage)) return;
+
+                    bool launched = await UpdateService.RunSilentUpdateAsync(update);
+                    if (!launched)
+                    {
+                        NotificationService.Show(Loc.T("更新失败"), Loc.T("静默更新失败，已回退到手动更新提示。"));
+                        return;
+                    }
+
+                    try { LinkedGuard.MarkExited(); } catch { }
+                    dispatcher.TryEnqueue(() =>
+                    {
+                        try { Application.Current.Exit(); } catch { }
+                    });
+                }
+                catch { }
+            });
         }
 
         private static void StartScheduleTimer(DispatcherQueue dispatcher)

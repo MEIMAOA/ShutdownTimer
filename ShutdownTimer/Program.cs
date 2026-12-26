@@ -149,20 +149,13 @@ namespace ShutdownTimer
 
             if (!createdNew)
             {
-                // 已有实例在运行
+                // 已有实例在运行：直接打开它的主窗口，不再弹确认框
                 if (!silent)
-                {
-                    int result = MessageBox(IntPtr.Zero,
-                        ShutdownTimer.Services.Loc.T("定时关机程序已在运行中。\n\n是否打开已开启的程序窗口？"),
-                        "ShutdownTimer",
-                        MB_YESNO | MB_ICONQUESTION | MB_TOPMOST);
-
-                    if (result == IDYES)
-                        ActivateExistingWindow();
-                }
+                    ActivateExistingInstance();
                 return 0;
             }
 
+            StartActivationListener();
             return RunWinUIApp();
         }
 
@@ -211,21 +204,68 @@ namespace ShutdownTimer
         // 激活已有窗口
         // ============================================================
 
-        private static void ActivateExistingWindow()
+        // ============================================================
+        // 激活已有实例 / 通知后台实例显示主窗口
+        // ============================================================
+
+        private const string ActivateEventName = "ShutdownTimer_ActivateMainWindow_Event";
+        private static EventWaitHandle? _activateEvent;
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern int GetWindowText(IntPtr hWnd, System.Text.StringBuilder lpString, int nMaxCount);
+
+        private static bool IsMainWindow(IntPtr hwnd)
+        {
+            try
+            {
+                var sb = new System.Text.StringBuilder(256);
+                GetWindowText(hwnd, sb, sb.Capacity);
+                return sb.ToString() == "Chronos-MainWindow";
+            }
+            catch { return false; }
+        }
+
+        /// <summary>首个实例：监听「显示主窗口」的激活信号（当前只有后台 /silent 实例时使用）。</summary>
+        private static void StartActivationListener()
+        {
+            try
+            {
+                _activateEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ActivateEventName);
+                var thread = new Thread(() =>
+                {
+                    while (true)
+                    {
+                        try
+                        {
+                            if (!_activateEvent.WaitOne()) break;
+                            ShutdownTimer.App.RequestShowMainWindow();
+                        }
+                        catch { break; }
+                    }
+                })
+                { IsBackground = true, Name = "ShutdownTimerActivationListener" };
+                thread.Start();
+            }
+            catch { }
+        }
+
+        /// <summary>已有实例：有主窗口就直接激活；只有后台实例则通知它创建 / 显示主窗口。</summary>
+        private static void ActivateExistingInstance()
         {
             try
             {
                 IntPtr hwnd = FindExistingWindow();
-                if (hwnd == IntPtr.Zero)
+                if (hwnd != IntPtr.Zero)
                 {
-                    MessageBox(IntPtr.Zero,
-                        "程序正在运行，但未能找到主窗口。\n\n请通过系统托盘图标打开。",
-                        "定时关机",
-                        MB_OK | MB_ICONINFORMATION);
+                    ForceActivateWindow(hwnd);
                     return;
                 }
-
-                ForceActivateWindow(hwnd);
+            }
+            catch { }
+            try
+            {
+                using var ev = EventWaitHandle.OpenExisting(ActivateEventName);
+                ev.Set();
             }
             catch { }
         }
@@ -250,15 +290,10 @@ namespace ShutdownTimer
                         EnumWindows((hWnd, lParam) =>
                         {
                             GetWindowThreadProcessId(hWnd, out uint windowPid);
-                            if (windowPid == targetPid)
+                            if (windowPid == targetPid && IsMainWindow(hWnd))
                             {
-                                if (IsWindowVisible(hWnd))
-                                {
-                                    found = hWnd;
-                                    return false;
-                                }
-                                if (found == IntPtr.Zero)
-                                    found = hWnd;
+                                found = hWnd;
+                                return false;
                             }
                             return true;
                         }, IntPtr.Zero);

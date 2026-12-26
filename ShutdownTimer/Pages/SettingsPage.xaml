@@ -372,7 +372,7 @@
                         <TextBlock Text="静默更新"
                                    Style="{ThemeResource BodyStrongTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
-                        <TextBlock Text="启动时在后台自动下载并安装更新，完成后最小化启动"
+                        <TextBlock Text="开机自启动后在后台检查更新，检测到新版本时自动在后台更新"
                                    Style="{ThemeResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                    TextWrapping="Wrap"/>

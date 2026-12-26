@@ -458,19 +458,8 @@ namespace ShutdownTimer
                 if (!string.IsNullOrEmpty(update.ErrorMessage)) return;
                 if (!update.HasUpdate) return;
 
-                // 设置里开启了“静默更新”：后台下载并安装，完成后以最小化方式启动
-                if (AppConfig.Load().SilentUpdate)
-                {
-                    bool launched = await UpdateService.RunSilentUpdateAsync(update);
-                    if (launched)
-                    {
-                        try { LinkedGuard.MarkExited(); } catch { }
-                        Application.Current.Exit();
-                        return;
-                    }
-                    // 静默更新失败 → 回退到普通提示
-                    NotificationService.Show(Loc.T("更新失败"), Loc.T("静默更新失败，已回退到手动更新提示。"));
-                }
+                // 说明：静默更新（设置里的「静默更新」）只在开机自启动（/silent）后的后台检查中生效，
+                // 见 Services/SilentRunner.StartSilentUpdateCheck。手动打开窗口时只提示新版本。
 
                 var dialog = new ContentDialog
                 {

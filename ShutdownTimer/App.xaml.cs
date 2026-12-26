@@ -8,9 +8,12 @@ namespace ShutdownTimer
     public partial class App : Microsoft.UI.Xaml.Application
     {
         private Microsoft.UI.Xaml.Window? _window;
+        private static App? _current;
+        private static Microsoft.UI.Dispatching.DispatcherQueue? _dispatcher;
 
         public App()
         {
+            _current = this;
             this.InitializeComponent();
 
             // ★ 捕获 XAML 层的未处理异常
@@ -34,6 +37,8 @@ namespace ShutdownTimer
         protected override void OnLaunched(
             Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {
+            _dispatcher = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
+
             var cmdArgs = Environment.GetCommandLineArgs();
 
             bool silent = cmdArgs.Any(a => a.Equals("/silent", StringComparison.OrdinalIgnoreCase));
@@ -69,6 +74,30 @@ namespace ShutdownTimer
                 if (cmdArgs.Any(a => a.Equals("--minimized", StringComparison.OrdinalIgnoreCase)))
                     ((MainWindow)_window).StartMinimized();
             }
+        }
+
+        /// <summary>其它实例请求显示主窗口（例如当前只有 /silent 后台实例时）。</summary>
+        public static void RequestShowMainWindow()
+        {
+            var app = _current;
+            var dispatcher = _dispatcher;
+            if (app is null || dispatcher is null) return;
+            dispatcher.TryEnqueue(() =>
+            {
+                try { app.ShowMainWindowCore(); } catch { }
+            });
+        }
+
+        private void ShowMainWindowCore()
+        {
+            if (_window is MainWindow mw)
+            {
+                mw.RestoreWindow();
+                return;
+            }
+
+            _window = new MainWindow();
+            _window.Activate();
         }
     }
 }

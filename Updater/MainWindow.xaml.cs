@@ -30,6 +30,18 @@ namespace ShutdownTimer.Updater
 
             try { this.AppWindow.Resize(new SizeInt32(640, 480)); } catch { }
 
+            // 更新程序窗口默认显示在屏幕正中间
+            try
+            {
+                var area = Microsoft.UI.Windowing.DisplayArea.GetFromWindowId(
+                    this.AppWindow.Id, Microsoft.UI.Windowing.DisplayAreaFallback.Primary);
+                var wa = area.WorkArea;
+                int x = wa.X + Math.Max(0, (wa.Width - 640) / 2);
+                int y = wa.Y + Math.Max(0, (wa.Height - 480) / 2);
+                this.AppWindow.Move(new PointInt32(x, y));
+            }
+            catch { }
+
             // ★ 自绘标题栏
             try
             {

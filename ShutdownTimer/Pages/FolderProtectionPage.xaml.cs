@@ -695,12 +695,59 @@ namespace ShutdownTimer.Pages
                                 NotificationService.Show(Loc.T("加密失败"), error);
                                 UpdateSelectedFolderDetails();
                                 UpdateStatus();
+                                if (!string.IsNullOrEmpty(error) && error.Contains("退出码 5"))
+                                    _ = ShowAclRepairPromptAsync(p);
                             }
                         }
                         catch { }
                     });
                 });
             }
+        }
+
+        /// <summary>
+        /// icacls 退出码 5（拒绝访问）：通常因为该文件夹的所有者不是当前用户。
+        /// 提示用户以管理员身份（UAC）重置该文件夹的 ACL，然后重试增强保护。
+        /// </summary>
+        private async Task ShowAclRepairPromptAsync(string folder)
+        {
+            try
+            {
+                var dialog = new ContentDialog
+                {
+                    XamlRoot = this.XamlRoot,
+                    Title = Loc.T("无法修改文件夹权限"),
+                    Content = string.Format(Loc.T("无法修改以下文件夹的访问权限（ACL），通常是因为该文件夹的所有者不是当前用户，需要管理员权限才能修复：\n\n{0}\n\n是否以管理员身份重置该文件夹的权限并重试？"), folder),
+                    PrimaryButtonText = Loc.T("以管理员身份修复"),
+                    CloseButtonText = Loc.T("取消"),
+                    DefaultButton = ContentDialogButton.Primary
+                };
+                if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+
+                ShowActionMessage(Loc.T("正在以管理员身份重置权限…"));
+                bool ok;
+                string err;
+                try
+                {
+                    (ok, err) = await Task.Run(() =>
+                    {
+                        bool r = FolderProtectionEnhancer.TryRepairAsAdmin(folder, out int _, out string e);
+                        return (r, e);
+                    });
+                }
+                catch (Exception ex) { ok = false; err = ex.Message; }
+
+                if (!ok)
+                {
+                    ShowActionMessage(Loc.T("重置权限失败：") + err);
+                    await ShowMessageAsync(Loc.T("重置权限失败"), err);
+                    return;
+                }
+
+                ShowActionMessage(Loc.T("已重置权限，正在重新加密…"));
+                RefreshManage(GetSelectedFolderPath());
+            }
+            catch { }
         }
 
         // ==================== 访问密码 / 单独密码 ====================

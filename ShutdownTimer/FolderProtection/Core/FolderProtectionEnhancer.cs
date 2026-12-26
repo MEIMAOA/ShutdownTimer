@@ -231,6 +231,37 @@ internal static class FolderProtectionEnhancer
         }
     }
 
+    /// <summary>
+    /// 以管理员身份（UAC 提权）重置文件夹 ACL：解决所有者不是当前用户导致 icacls 拒绝访问（退出码 5）的情况。
+    /// </summary>
+    public static bool TryRepairAsAdmin(string folder, out int exitCode, out string error)
+    {
+        exitCode = -1;
+        error = string.Empty;
+        try
+        {
+            var psi = new ProcessStartInfo("icacls.exe", $"\"{folder}\" /reset /T /C /Q")
+            {
+                UseShellExecute = true,
+                Verb = "runas",
+                WindowStyle = ProcessWindowStyle.Hidden
+            };
+            var p = Process.Start(psi);
+            if (p is null) { error = "无法启动 icacls"; return false; }
+            if (!p.WaitForExit(180000)) { error = "等待 icacls 超时"; return false; }
+            exitCode = p.ExitCode;
+            if (exitCode != 0) { error = $"icacls 退出码 {exitCode}"; return false; }
+            Log.Info($"已以管理员身份重置 ACL：{folder}");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+            Log.Warn($"管理员重置 ACL 失败（{folder}）：{ex.Message}");
+            return false;
+        }
+    }
+
     private static bool HasEncryptedAttribute(string path)
     {
         try
