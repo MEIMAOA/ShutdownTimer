@@ -194,7 +194,7 @@ namespace ShutdownTimer.Services
 
 如对本条款有任何疑问，或需要反馈问题、提出建议，请通过以下方式联系：
 
-                    项目主页：https://github.com/MEIMAO-A/ShutdownTimer
+                    项目主页：https://github.com/MEIMAOA/ShutdownTimer
 电子邮箱：18787650508@163.com
 QQ 号　：3994833056
 作者　　：MEIMAOA

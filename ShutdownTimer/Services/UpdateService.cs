@@ -72,7 +72,7 @@ namespace ShutdownTimer.Services
         // ============================================================
         // ★ 仓库信息（按更新渠道选择）
         // ============================================================
-        private const string GitHubOwner = "MEIMAO-A";
+        private const string GitHubOwner = "MEIMAOA";
 
         /// <summary>正式版仓库</summary>
         private const string RepoOfficial = "ShutdownTimer";

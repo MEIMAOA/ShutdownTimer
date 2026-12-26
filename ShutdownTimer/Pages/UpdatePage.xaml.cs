@@ -149,6 +149,8 @@ namespace ShutdownTimer.Pages
             StatusText.Text = "正在检查更新…";
             InstallButton.Visibility = Visibility.Collapsed;
             DownloadProgress.Visibility = Visibility.Collapsed;
+            UpdateNotesHost.Visibility = Visibility.Collapsed;
+            UpdateNotesHost.Content = null;
 
             _update = await UpdateService.CheckForUpdateAsync();
 
@@ -181,7 +183,7 @@ namespace ShutdownTimer.Pages
                     Loc.T("当前版本：") + "v" + _update.CurrentVersion + "\n" +
                     Loc.T("目标版本：") + _update.LatestVersion + "\n" +
                     Loc.T("包大小：") + sizeText + "\n\n" +
-                    Loc.T("更新内容：") + "\n" + _update.ReleaseNotes;
+                    Loc.T("更新内容：");
             }
             else
             {
@@ -190,8 +192,16 @@ namespace ShutdownTimer.Pages
                     Loc.T("当前版本：") + "v" + _update.CurrentVersion + "\n" +
                     Loc.T("最新版本：") + _update.LatestVersion + "\n" +
                     Loc.T("包大小：") + sizeText + "\n\n" +
-                    Loc.T("更新内容：") + "\n" + _update.ReleaseNotes;
+                    Loc.T("更新内容：");
             }
+
+            // 更新说明用 Markdown 渲染显示
+            try
+            {
+                UpdateNotesHost.Content = MarkdownRenderer.Render(UpdateService.CleanReleaseNotes(_update.ReleaseNotes));
+                UpdateNotesHost.Visibility = Visibility.Visible;
+            }
+            catch { }
 
             InstallButton.Visibility = Visibility.Visible;
             InstallButton.IsEnabled = true;

@@ -14,7 +14,7 @@
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" Opacity="0.85">
                 <FontIcon Glyph="&#xE72E;" FontSize="42"
                           Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                <TextBlock Text="屏幕已被 MEIMAO-A FolderGuard 遮挡"
+                <TextBlock Text="屏幕已被 MEIMAOA FolderGuard 遮挡"
                            FontSize="16"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 <TextBlock Text="请在显示密码窗口的屏幕输入访问密码"
@@ -47,7 +47,7 @@
 
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
                         <TextBlock x:Name="AppTitleText"
-                                   Text="MEIMAO-A FolderGuard"
+                                   Text="MEIMAOA FolderGuard"
                                    FontSize="23" FontWeight="SemiBold"
                                    Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
                         <TextBlock Text="文件夹访问保护 · 访问受保护文件夹需要验证密码"
@@ -119,7 +119,7 @@
         </Border>
 
         <!-- 版权信息（右下角） -->
-        <TextBlock Text="© MEIMAO-A 版权所有"
+        <TextBlock Text="© MEIMAOA 版权所有"
                    FontSize="11"
                    CharacterSpacing="10"
                    HorizontalAlignment="Right"

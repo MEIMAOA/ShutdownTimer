@@ -71,7 +71,7 @@
                         <TextBlock Text="© 2026 MEIMAOA 版权所有"
                                    Style="{ThemeResource BodyStrongTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
-                    <TextBlock Text="https://github.com/MEIMAO-A"
+                    <TextBlock Text="https://github.com/MEIMAOA"
                                    Style="{ThemeResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                    IsTextSelectionEnabled="True"/>

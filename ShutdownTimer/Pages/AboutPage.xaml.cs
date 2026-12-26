@@ -11,7 +11,7 @@ namespace ShutdownTimer.Pages
 {
     public sealed partial class AboutPage : Page
     {
-        private const string GitHubUrl = "https://github.com/MEIMAO-A";
+        private const string GitHubUrl = "https://github.com/MEIMAOA";
 
         /// <summary>
         /// Apache License 2.0 全文（硬编码）。

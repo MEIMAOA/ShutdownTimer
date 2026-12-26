@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using Windows.Graphics;
 
 namespace ShutdownTimer.Updater
@@ -76,10 +77,23 @@ namespace ShutdownTimer.Updater
                 ? "正在更新到新版本"
                 : "正在更新到新版本 " + _version;
 
-            // 更新内容
-            TxtNotes.Text = LoadNotes(_notesFile);
-            if (string.IsNullOrWhiteSpace(TxtNotes.Text))
-                TxtNotes.Text = "暂无更新说明";
+            // 更新内容（Markdown 格式渲染显示）
+            string notesText = LoadNotes(_notesFile);
+            if (string.IsNullOrWhiteSpace(notesText))
+            {
+                NotesPanel.Children.Add(new TextBlock { Text = "暂无更新说明", FontSize = 12 });
+            }
+            else
+            {
+                try
+                {
+                    ShutdownTimer.Services.MarkdownRenderer.RenderInto(NotesPanel, notesText);
+                }
+                catch
+                {
+                    NotesPanel.Children.Add(new TextBlock { Text = notesText, TextWrapping = Microsoft.UI.Xaml.TextWrapping.Wrap, FontSize = 12 });
+                }
+            }
 
             if (_silent)
             {

@@ -86,6 +86,19 @@ namespace ShutdownTimer.Pages
                 OpenUrl(repo.HtmlUrl);
         }
 
+        /// <summary>主页资讯卡片：把发布说明以 Markdown 格式渲染。</summary>
+        private void NotesControl_Loaded(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (sender is not ContentControl cc) return;
+                if (cc.Content is UIElement) return;
+                if (cc.DataContext is not RepoInfo repo) return;
+                cc.Content = MarkdownRenderer.Render(repo.ReleaseNotes);
+            }
+            catch { }
+        }
+
         private static void OpenUrl(string url)
         {
             try

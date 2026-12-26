@@ -162,16 +162,15 @@ namespace ShutdownTimer.Services
     /// <summary>主页资讯源：从指定的 GitHub 仓库获取信息（带本地缓存，规避 API 限流）。</summary>
     public static class GitHubNewsService
     {
-        private const string Owner = "MEIMAO-A";
+        private const string Owner = "MEIMAOA";
         private const int CacheMinutes = 30;
 
-        /// <summary>主页展示的仓库（全名 owner/repo），数组顺序即显示顺序（MEIMAO-A 团队仓库置顶）。</summary>
+        /// <summary>主页展示的仓库（全名 owner/repo），数组顺序即显示顺序（MEIMAOA 仓库置顶）。</summary>
         private static readonly string[] Repos =
         {
-            "MEIMAO-A/ShutdownTimer",
-            "MEIMAO-A/ShutdownTimer-Edu",
-            "MEIMAO-A/ShutdownTimer-Custom",
-            "MEIMAO-A/FolderGuard",
+            "MEIMAOA/ShutdownTimer",
+            "MEIMAOA/ShutdownTimer-Edu",
+            "MEIMAOA/ShutdownTimer-Custom",
             "MEIMAOA/SysKit",
             "MEIMAOA/SnakeLauncher",
             "MEIMAOA/SnakeGame"
@@ -268,9 +267,9 @@ namespace ShutdownTimer.Services
         /// <summary>资讯镜像：官方仓库根目录的 news.json，经 GitHub 加速镜像获取。</summary>
         private static readonly string[] NewsMirrors =
         {
-            "https://ghfast.top/https://github.com/MEIMAO-A/ShutdownTimer/raw/main/news.json",
-            "https://ghproxy.net/https://github.com/MEIMAO-A/ShutdownTimer/raw/main/news.json",
-            "https://github.com/MEIMAO-A/ShutdownTimer/raw/main/news.json"
+            "https://ghfast.top/https://github.com/MEIMAOA/ShutdownTimer/raw/main/news.json",
+            "https://ghproxy.net/https://github.com/MEIMAOA/ShutdownTimer/raw/main/news.json",
+            "https://github.com/MEIMAOA/ShutdownTimer/raw/main/news.json"
         };
 
         /// <summary>从镜像获取静态 news.json（一次请求拿全部仓库资讯），按 full_name 建索引；失败返回 null。</summary>
@@ -335,7 +334,7 @@ namespace ShutdownTimer.Services
 
         private static async Task<(RepoInfo? info, HttpStatusCode status)> FetchRepoAsync(string repo, bool directOnly = false)
         {
-            // 支持 "owner/repo" 形式（例如 MEIMAO-A/FolderGuard）
+            // 支持 "owner/repo" 形式（例如 MEIMAOA/FolderGuard）
             string full = repo.Contains('/') ? repo : Owner + "/" + repo;
             var (repoData, status) = await GetJsonAsync($"https://api.github.com/repos/{full}", directOnly);
             if (repoData == null) return (null, status);

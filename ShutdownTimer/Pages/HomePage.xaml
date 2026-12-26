@@ -134,12 +134,12 @@
                                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"/>
                                     </StackPanel>
 
-                                    <!-- 发布说明摘要 -->
-                                    <TextBlock Text="{Binding CleanNotes}"
-                                               TextWrapping="Wrap"
-                                               FontSize="12"
-                                               Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                                               Visibility="{Binding NotesVisibility}"/>
+                                    <!-- 发布说明（Markdown 渲染） -->
+                                    <ContentControl Loaded="NotesControl_Loaded"
+                                                    HorizontalAlignment="Stretch"
+                                                    HorizontalContentAlignment="Stretch"
+                                                    Visibility="{Binding NotesVisibility}"
+                                                    IsTabStop="False"/>
                                 </StackPanel>
                             </Grid>
                         </Border>

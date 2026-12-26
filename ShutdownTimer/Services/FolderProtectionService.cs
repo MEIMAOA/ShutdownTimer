@@ -12,7 +12,7 @@ namespace ShutdownTimer.Services
 {
     /// <summary>
     /// ShutdownTimer 内置的文件夹访问保护宿主。
-    /// 它把原先独立的 MEIMAO-A FolderGuard 保护引擎、加密配置仓库与录屏检测
+    /// 它把原先独立的 MEIMAOA FolderGuard 保护引擎、加密配置仓库与录屏检测
     /// 运行在 ShutdownTimer 主进程内，三个版本共用同一套实现。
     /// </summary>
     public sealed class FolderProtectionService

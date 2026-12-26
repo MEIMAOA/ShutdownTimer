@@ -86,12 +86,7 @@
                     Padding="16,12,16,12">
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled">
-                    <TextBlock x:Name="TxtNotes"
-                               Text=""
-                               FontSize="12"
-                               LineHeight="20"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                               TextWrapping="Wrap"/>
+                    <StackPanel x:Name="NotesPanel"/>
                 </ScrollViewer>
             </Border>
 

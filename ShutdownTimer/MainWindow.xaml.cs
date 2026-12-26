@@ -414,21 +414,23 @@ namespace ShutdownTimer
                     versionText = "v" + versionText;
 
                 string cleanNotes = UpdateService.CleanReleaseNotes(notes.Notes);
-                string content = versionText + "\n\n" + Loc.T("更新内容：") + "\n" + cleanNotes;
 
                 NotificationService.Show(Loc.T("更新完成"), string.Format(Loc.T("已成功更新到 {0}。"), versionText));
+
+                var notesPanel = new StackPanel { Spacing = 8, MaxWidth = 480 };
+                notesPanel.Children.Add(new TextBlock
+                {
+                    Text = versionText + "\n" + Loc.T("更新内容："),
+                    TextWrapping = TextWrapping.Wrap
+                });
+                notesPanel.Children.Add(MarkdownRenderer.Render(cleanNotes));
 
                 var dialog = new ContentDialog
                 {
                     Title = Loc.T("更新完成"),
                     Content = new ScrollViewer
                     {
-                        Content = new TextBlock
-                        {
-                            Text = content,
-                            TextWrapping = TextWrapping.Wrap,
-                            MaxWidth = 480
-                        },
+                        Content = notesPanel,
                         MaxHeight = 420
                     },
                     CloseButtonText = Loc.T("确定"),
@@ -461,13 +463,30 @@ namespace ShutdownTimer
                 // 说明：静默更新（设置里的「静默更新」）只在开机自启动（/silent）后的后台检查中生效，
                 // 见 Services/SilentRunner.StartSilentUpdateCheck。手动打开窗口时只提示新版本。
 
+                var updateInfo = new StackPanel { Spacing = 8 };
+                updateInfo.Children.Add(new TextBlock
+                {
+                    Text = Loc.T("当前版本：") + "v" + update.CurrentVersion + "\n" +
+                           Loc.T("最新版本：") + update.LatestVersion + "\n\n" +
+                           Loc.T("更新内容："),
+                    TextWrapping = TextWrapping.Wrap
+                });
+                updateInfo.Children.Add(new ScrollViewer
+                {
+                    MaxHeight = 340,
+                    VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                    Content = MarkdownRenderer.Render(UpdateService.CleanReleaseNotes(update.ReleaseNotes))
+                });
+                updateInfo.Children.Add(new TextBlock
+                {
+                    Text = Loc.T("是否前往「检查更新」页面？"),
+                    TextWrapping = TextWrapping.Wrap
+                });
+
                 var dialog = new ContentDialog
                 {
                     Title = Loc.T("发现新版本"),
-                    Content = Loc.T("当前版本：") + "v" + update.CurrentVersion + "\n" +
-                              Loc.T("最新版本：") + update.LatestVersion + "\n\n" +
-                              Loc.T("更新内容：") + "\n" + update.ReleaseNotes + "\n\n" +
-                              Loc.T("是否前往「检查更新」页面？"),
+                    Content = updateInfo,
                     PrimaryButtonText = Loc.T("前往更新"),
                     CloseButtonText = Loc.T("稍后"),
                     DefaultButton = ContentDialogButton.Primary,

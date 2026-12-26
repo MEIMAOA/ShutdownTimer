@@ -90,6 +90,12 @@
                                LineHeight="22"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
 
+                    <ContentControl x:Name="UpdateNotesHost"
+                                    Visibility="Collapsed"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Stretch"
+                                    IsTabStop="False"/>
+
                     <ProgressBar x:Name="DownloadProgress"
                                  Maximum="100"
                                  Value="0"

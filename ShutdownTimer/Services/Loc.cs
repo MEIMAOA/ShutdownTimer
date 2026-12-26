@@ -642,14 +642,14 @@ namespace ShutdownTimer.Services
             Add("{0}不能包含控制字符", "{0}不能包含控制字元", "{0} cannot contain control characters", "{0} に制御文字は使用できません", "{0}에는 제어 문자를 포함할 수 없습니다");
             Add("密码", "密碼", "Password", "パスワード", "비밀번호");
             Add("无法写入配置文件。\r\n请通过已安装程序或快捷方式启动 {0}（当前进程可能以低权限运行）。", "無法寫入設定檔。\r\n請透過已安裝程式或捷徑啟動 {0}（目前處理程序可能以低權限執行）。", "Cannot write the configuration file.\r\nPlease start {0} via the installed program or shortcut (the current process may be running with low privileges).", "設定ファイルに書き込めません。\r\nインストール済みのプログラムまたはショートカットから {0} を起動してください（現在のプロセスは低い権限で実行されている可能性があります）。", "설정 파일을 쓸 수 없습니다.\r\n설치된 프로그램이나 바로 가기에서 {0}을(를) 시작하세요(현재 프로세스가 낮은 권한으로 실행 중일 수 있습니다).");
-            Add("屏幕已被 MEIMAO-A FolderGuard 遮挡", "螢幕已被 MEIMAO-A FolderGuard 遮擋", "This screen is covered by MEIMAO-A FolderGuard", "この画面は MEIMAO-A FolderGuard により遮られています", "이 화면은 MEIMAO-A FolderGuard로 가려져 있습니다");
+            Add("屏幕已被 MEIMAOA FolderGuard 遮挡", "螢幕已被 MEIMAOA FolderGuard 遮擋", "This screen is covered by MEIMAOA FolderGuard", "この画面は MEIMAOA FolderGuard により遮られています", "이 화면은 MEIMAOA FolderGuard로 가려져 있습니다");
             Add("请在显示密码窗口的屏幕输入访问密码", "請在顯示密碼視窗的螢幕輸入存取密碼", "Enter the access password on the screen that shows the password window", "パスワード ウィンドウが表示されている画面でアクセスパスワードを入力してください", "비밀번호 창이 표시된 화면에서 접근 비밀번호를 입력하세요");
             Add("文件夹访问保护 · 访问受保护文件夹需要验证密码", "資料夾存取保護 · 存取受保護資料夾需要驗證密碼", "Folder access protection · The password is required to open protected folders", "フォルダー アクセス保護 · 保護フォルダーを開くにはパスワードが必要です", "폴더 액세스 보호 · 보호된 폴더를 열려면 비밀번호가 필요합니다");
             Add("输入访问密码", "輸入存取密碼", "Enter access password", "アクセスパスワードを入力", "접근 비밀번호 입력");
             Add("取消（返回上一级）", "取消（返回上一層）", "Cancel (go up one level)", "キャンセル（1 つ上の階層へ）", "취소(상위 단계로)");
             Add("解锁", "解鎖", "Unlock", "ロック解除", "잠금 해제");
             Add("按 Enter 解锁 · 按 Esc 返回上一级", "按 Enter 解鎖 · 按 Esc 返回上一層", "Press Enter to unlock · Press Esc to go up one level", "Enter でロック解除 · Esc で 1 つ上の階層へ", "Enter로 잠금 해제 · Esc로 상위 단계로");
-            Add("© MEIMAO-A 版权所有", "© MEIMAO-A 版權所有", "© MEIMAO-A All rights reserved", "© MEIMAO-A All rights reserved", "© MEIMAO-A All rights reserved");
+            Add("© MEIMAOA 版权所有", "© MEIMAOA 版權所有", "© MEIMAOA All rights reserved", "© MEIMAOA All rights reserved", "© MEIMAOA All rights reserved");
             Add("密码正确，正在解锁…", "密碼正確，正在解鎖…", "Password correct, unlocking…", "パスワードが正しいです。ロックを解除しています…", "비밀번호가 맞습니다. 잠금 해제 중…");
             Add("请输入访问密码", "請輸入存取密碼", "Enter the access password", "アクセスパスワードを入力してください", "접근 비밀번호를 입력하세요");
             Add("正在验证密码…", "正在驗證密碼…", "Verifying password…", "パスワードを確認中…", "비밀번호 확인 중…");
